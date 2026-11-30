@@ -119,6 +119,19 @@ const svg = render("g g > {t} > H");
 npx feynjs render diagram.feyn > diagram.svg     # also: tikz, check, describe, explain, measure
 ```
 
+**Physics model cards.** The CLI ships SM, MSSM-SLHA2, NMSSM-P1, dark-sector models and
+SMEFTsim flavor/input variants. Each model references the shared
+[particle registry](contracts/particles.json) by short stable UID. List the available models or draw the registered
+SM neutral-current vertex with the Z on the incoming leg.
+
+```sh
+feynjs contract models
+feynjs contract render-vertex sm V_108 2 > z-to-muons.svg
+```
+
+The [model card guide](docs/authoring/contracts.md) covers vertex lookup,
+field crossing and the JavaScript API.
+
 **MadGraph.** Drop `feynjs-madgraph.zip` from the
 [latest release](https://github.com/hepjs/feynjs/releases/latest) into MadGraph's `PLUGIN`
 directory; `mg5_aMC --mode=feynjs`, then `feynjs DIR`, draws every diagram of a process.

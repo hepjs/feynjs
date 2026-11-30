@@ -1,0 +1,57 @@
+{
+  "properties": [
+    {
+      "pid": "p001",
+      "name": "electric charge in units of e",
+      "type": "rational"
+    },
+    {
+      "pid": "p002",
+      "name": "spin",
+      "type": "angular-momentum"
+    },
+    {
+      "pid": "p003",
+      "name": "colour representation",
+      "type": "category"
+    },
+    {
+      "pid": "p004",
+      "name": "PDG code",
+      "type": "rational"
+    },
+    {
+      "pid": "p005",
+      "name": "UFO field class",
+      "type": "category"
+    },
+    {
+      "pid": "p006",
+      "name": "UFO mass parameter",
+      "type": "category"
+    },
+    {
+      "pid": "p007",
+      "name": "UFO width parameter",
+      "type": "category"
+    },
+    {
+      "pid": "p008",
+      "name": "UFO propagator symbol",
+      "type": "category"
+    },
+    {
+      "pid": "p009",
+      "name": "mixing basis of the mass eigenstate",
+      "type": "category"
+    }
+  ],
+  "rules": [
+    {
+      "pid": "p101",
+      "name": "electric charge conservation",
+      "type": "additive-conservation",
+      "property": "p001"
+    }
+  ]
+}

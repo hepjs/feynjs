@@ -3,6 +3,10 @@
 All notable changes, newest first. Versions follow [semantic versioning](https://semver.org): a
 layout that moves is a change, recorded here.
 
+## Unreleased
+
+- Model cards select particle definitions and property checks by ID. The contracts API and CLI inspect and render the two beta-decay examples, with their model and check results in the SVG.
+
 ## 0.10.3 — 2026-11-27
 
 - **Detector objects have one name each.** `lightjet`, `bjet`, `cjet`, `taujet`, `largejet`,

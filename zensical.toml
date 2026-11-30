@@ -28,6 +28,7 @@ nav = [
       { "JavaScript API" = "get-started/api.md" },
       { "Command line" = "get-started/cli.md" },
       { "Hand-over format" = "get-started/interchange.md" },
+      { "Model cards" = "authoring/contracts.md" },
     ] },
     { "Upgrading" = "get-started/upgrading.md" },
     { "Browsers and Node" = "get-started/browsers.md" },

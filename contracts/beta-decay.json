@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "properties": [
+    {
+      "pid": "p001",
+      "name": "electric charge in units of e",
+      "type": "rational"
+    },
+    {
+      "pid": "p002",
+      "name": "spin",
+      "type": "angular-momentum"
+    },
+    {
+      "pid": "p003",
+      "name": "colour representation",
+      "type": "category"
+    }
+  ],
+  "rules": [
+    {
+      "pid": "p101",
+      "name": "electric charge conservation",
+      "type": "additive-conservation",
+      "property": "p001"
+    }
+  ],
+  "particles": [
+    {
+      "uid": "proton-effective",
+      "name": "proton",
+      "label": "p",
+      "properties": {
+        "p001": 1,
+        "p002": "1/2"
+      },
+      "line": "plain",
+      "arrow": 1
+    },
+    {
+      "uid": "neutron-effective",
+      "name": "neutron",
+      "label": "n",
+      "properties": {
+        "p001": 0,
+        "p002": "1/2"
+      },
+      "line": "plain",
+      "arrow": 1
+    },
+    {
+      "uid": "electron",
+      "name": "electron",
+      "label": "e^-",
+      "properties": {
+        "p001": -1,
+        "p002": "1/2"
+      },
+      "line": "plain",
+      "arrow": 1
+    },
+    {
+      "uid": "antinu",
+      "name": "antineutrino",
+      "label": "\\bar\\nu_e",
+      "properties": {
+        "p001": 0,
+        "p002": "1/2"
+      },
+      "line": "plain",
+      "arrow": -1
+    },
+    {
+      "uid": "up",
+      "name": "up",
+      "label": "u",
+      "properties": {
+        "p001": "2/3",
+        "p002": "1/2",
+        "p003": "triplet"
+      },
+      "line": "plain",
+      "arrow": 1
+    },
+    {
+      "uid": "down",
+      "name": "down",
+      "label": "d",
+      "properties": {
+        "p001": "-1/3",
+        "p002": "1/2",
+        "p003": "triplet"
+      },
+      "line": "plain",
+      "arrow": 1
+    },
+    {
+      "uid": "w-minus",
+      "name": "W-",
+      "label": "W^-",
+      "properties": {
+        "p001": -1,
+        "p002": 1
+      },
+      "line": "wave",
+      "arrow": 0
+    },
+    {
+      "uid": "proton-valence",
+      "name": "proton",
+      "label": "p",
+      "properties": {
+        "p001": 1,
+        "p002": "1/2",
+        "p003": "singlet"
+      },
+      "line": "triple",
+      "arrow": 0,
+      "constituents": [
+        "up",
+        "up",
+        "down"
+      ]
+    },
+    {
+      "uid": "neutron-valence",
+      "name": "neutron",
+      "label": "n",
+      "properties": {
+        "p001": 0,
+        "p002": "1/2",
+        "p003": "singlet"
+      },
+      "line": "triple",
+      "arrow": 0,
+      "constituents": [
+        "up",
+        "down",
+        "down"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "uid": "nucleon-eft",
+      "particles": [
+        "proton-effective",
+        "neutron-effective",
+        "electron",
+        "antinu"
+      ],
+      "rules": [
+        "p101"
+      ],
+      "examples": [
+        "beta-nucleon"
+      ]
+    },
+    {
+      "uid": "valence-quarks",
+      "particles": [
+        "electron",
+        "antinu",
+        "up",
+        "down",
+        "w-minus",
+        "proton-valence",
+        "neutron-valence"
+      ],
+      "rules": [
+        "p101"
+      ],
+      "examples": [
+        "beta-valence"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "uid": "beta-nucleon",
+      "title": "Neutron beta decay",
+      "vertices": [
+        {
+          "id": "i1",
+          "role": "in"
+        },
+        {
+          "id": "f1",
+          "role": "out"
+        },
+        {
+          "id": "f2",
+          "role": "out"
+        },
+        {
+          "id": "f3",
+          "role": "out"
+        },
+        {
+          "id": "v",
+          "role": "interaction"
+        }
+      ],
+      "lines": [
+        {
+          "from": "i1",
+          "to": "v",
+          "particle": "neutron"
+        },
+        {
+          "from": "v",
+          "to": "f1",
+          "particle": "proton"
+        },
+        {
+          "from": "v",
+          "to": "f2",
+          "particle": "electron"
+        },
+        {
+          "from": "v",
+          "to": "f3",
+          "particle": "antineutrino"
+        }
+      ]
+    },
+    {
+      "uid": "beta-valence",
+      "title": "Neutron beta decay",
+      "vertices": [
+        {
+          "id": "i1",
+          "role": "in"
+        },
+        {
+          "id": "i2",
+          "role": "in"
+        },
+        {
+          "id": "i3",
+          "role": "in"
+        },
+        {
+          "id": "f1",
+          "role": "out"
+        },
+        {
+          "id": "f2",
+          "role": "out"
+        },
+        {
+          "id": "f3",
+          "role": "out"
+        },
+        {
+          "id": "f4",
+          "role": "out"
+        },
+        {
+          "id": "f5",
+          "role": "out"
+        },
+        {
+          "id": "v",
+          "role": "interaction"
+        },
+        {
+          "id": "w",
+          "role": "interaction"
+        }
+      ],
+      "lines": [
+        {
+          "from": "i1",
+          "to": "f1",
+          "particle": "up"
+        },
+        {
+          "from": "i2",
+          "to": "f2",
+          "particle": "down"
+        },
+        {
+          "from": "i3",
+          "to": "v",
+          "particle": "down"
+        },
+        {
+          "from": "v",
+          "to": "f3",
+          "particle": "up"
+        },
+        {
+          "from": "v",
+          "to": "w",
+          "particle": "W-"
+        },
+        {
+          "from": "w",
+          "to": "f4",
+          "particle": "electron"
+        },
+        {
+          "from": "w",
+          "to": "f5",
+          "particle": "antineutrino"
+        }
+      ],
+      "groups": [
+        {
+          "particle": "neutron",
+          "legs": [
+            "i1",
+            "i2",
+            "i3"
+          ]
+        },
+        {
+          "particle": "proton",
+          "legs": [
+            "f1",
+            "f2",
+            "f3"
+          ]
+        }
+      ]
+    }
+  ]
+}

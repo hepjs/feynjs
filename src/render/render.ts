@@ -413,9 +413,9 @@ export function drawDiagram(d: Diagram, options: RenderOptions = {}): { svg: str
   if (warnings.length) drawWarning(scene, warnings);
   // (the accessible name: a summary in words; the description: the details, then how the
   // drawing reads, time left to right unless the diagram is turned upright)
-  const label = summaryParsed(d);
+  const label = d.contract?.title ?? summaryParsed(d);
   const upright = ["vertical", "vertical'"].some((key) => d.directives[key] !== undefined);
-  const description = `${explainParsed(d)}${upright ? "" : " Time runs from left to right."}`;
+  const description = `${d.contract?.title ?? explainParsed(d)}${upright ? "" : " Time runs from left to right."}`;
   // (the background grid: asked for, or with the grid layout; at half a line length)
   const background = (d.directives.background ?? (debug || /^grid$/i.test((d.directives.layout ?? "").trim()) ? "grid" : "")).trim().toLowerCase();
   const gridStep = background === "grid" ? (theme.forces.lineLength * theme.unitX) / 2 : 0;

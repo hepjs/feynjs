@@ -15,3 +15,10 @@ carry the following, each under its own licence.
 The edge syntax follows TikZ-Feynman (J. Ellis, Comput. Phys. Commun. 210 (2017) 103), and the
 process syntax follows MadGraph5_aMC@NLO (J. Alwall et al., JHEP 07 (2014) 079). feynjs is an
 independent implementation and contains no code from either.
+
+The model cards in `contracts/models/` tabulate field and interaction data from
+the MadGraph SM and MSSM-SLHA2 UFOs, the FeynRules NMSSM P1 implementation
+by Benjamin Fuks, LHC Dark Matter Working Group model
+implementations and SMEFTsim. Each card carries the revision and path of its
+source. See [the source manifest](contracts/sources.json), the model authors'
+documentation at those revisions, and the [upstream notices](contracts/notices/).
