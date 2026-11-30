@@ -40,11 +40,14 @@
   "jsdelivr": "dist/feynjs.min.js",
   "exports": {
     ".": "./dist/feynjs.mjs",
+    "./contracts": "./dist/feynjs-contracts.mjs",
+    "./contracts/schema": "./contracts/schema.json",
     "./tikz": "./dist/feynjs-tikz.mjs",
     "./dist/*": "./dist/*"
   },
   "files": [
     "dist",
+    "contracts",
     "bin",
     "LICENSE.md",
     "THIRD-PARTY.md"
@@ -62,8 +65,8 @@
     "approve-layouts": "node scripts/approve-layouts.mjs",
     "docs": "npm run build && node scripts/forces-reference.mjs && zensical build",
     "docs:reference": "node scripts/forces-reference.mjs",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build",
-    "test:unit": "node --test test/feynjs.test.ts",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
+    "test:unit": "node --test test/feynjs.test.ts test/contracts.test.ts",
     "test:layouts": "node --test test/layout-baseline.test.ts"
   },
   "devDependencies": {
@@ -74,5 +77,8 @@
   },
   "contributors": [
     "Pengxuan Zhu (https://orcid.org/0000-0003-2039-5794)"
-  ]
+  ],
+  "dependencies": {
+    "zod": "4.6.7"
+  }
 }

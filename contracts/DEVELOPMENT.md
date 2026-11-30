@@ -1,0 +1,39 @@
+# Contracts v1 development and acceptance ledger
+
+The acceptance case is neutron beta decay at two resolutions. Each example has
+its own UID. Both use the local name proton. The model scopes determine the
+definition used in the check and the drawing.
+
+| Work item | Implementation | Acceptance evidence | Status |
+| --- | --- | --- | --- |
+| Catalog format | `src/contracts/schema.ts`, `contracts/schema.json` | Package schema matches the runtime schema; malformed IDs and unsupported values are rejected. | Passed |
+| UID/PID resolution | `loadContracts`, model member lists | Tests exercise duplicate identifiers, unknown references, same-name definitions, explicit UID selection, wrong-model examples and independent inspections. | Passed |
+| Rule dispatch | `src/contracts/rules.ts` | Tests reuse the additive operator under a new PID, compare fractions beyond machine precision and exercise both SU(2) and multiplicative checks. | Passed |
+| Incomplete definitions | Sparse property maps | The effective proton omits colour; zero charge, failed conservation and an unknown charge produce different records. A disabled rule emits no finding. | Passed |
+| Physical incidence | Vertex roles, line endpoints, composite group membership | Tests reject incorrectly directed external legs and repeated or incorrect constituents. Checks count both ends of a self-loop by construction. | Passed |
+| Nucleon example | `beta-nucleon` in `nucleon-eft` | The proton line resolves to `proton-effective`. The contact vertex passes the charge rule. | Passed |
+| Valence example | `beta-valence` in `valence-quarks` | Both weak vertices and both grouped boundaries pass. The outgoing brace resolves to `proton-valence`. | Passed |
+| Output | `feynjs/contracts`, CLI inspect/render, SVG metadata | Rendered both SVGs, parsed their XML and metadata and visually checked their lines and braces. Tested the npm tarball through both JS and the installed binary. | Passed |
+| Compatibility | Separate optional entry point and CLI subcommand | Locked project build, TypeScript and full tests passed on the PR branch, including approved layouts and LaTeX compilation. | Passed |
+| Documentation | Authoring guide, CLI walkthrough and changelog | Clean Zensical build produced the linked contracts page. | Passed |
+
+## Reproduce
+
+From a fresh checkout with Pixi, run `pixi run --locked test` for the build,
+typecheck and full suite. After building, `pixi run node --test
+test/contracts.test.ts` runs only the contract regressions. Run `pixi run -e
+docs docs` to build the guide. The two CLI invocations that produce the
+drawings are in [the walkthrough](../docs/authoring/contracts.md).
+
+To check distribution, run `npm pack`, install that tarball in a clean npm
+project and import `feynjs/contracts`. The installed example is
+`node_modules/feynjs/contracts/beta-decay.json`. Run both render commands and
+inspect the four findings from the valence example. CI runs the contract tests
+alongside the main unit suite after the build.
+
+## Scope
+
+The catalog records explicit diagrams and checks supplied quantum numbers.
+New definitions using an existing type require only card data. A new
+combination law needs its own tested operator. Interaction generation, general
+CP transformations and orbital angular momentum inference are outside v1.

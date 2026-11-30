@@ -14,7 +14,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { check, describe, explain, measure, render, toTikz } from "../dist/feynjs.mjs";
 
-const USAGE = "usage: feynjs <render|check|describe|explain|measure|tikz> [file] [--unit cm] [--picture]\n       feynjs import [file.tex]\n       feynjs cache [dir]";
+const USAGE = "usage: feynjs <render|check|describe|explain|measure|tikz> [file] [--unit cm] [--picture]\n       feynjs contract <inspect|render> <model-uid> <example-uid> [catalog.json]\n       feynjs import [file.tex]\n       feynjs cache [dir]";
 const args = process.argv.slice(2);
 const command = args[0];
 const flags = readFlags(args.slice(1));
@@ -33,7 +33,18 @@ const commands = {
 };
 
 try {
-  if (command === "cache") fillCache(flags.file ?? ".");
+  if (command === "contract") {
+    const [action, model, example, file, ...extra] = args.slice(1);
+    if (!["inspect", "render"].includes(action) || !model || !example || extra.length) throw new Error(USAGE);
+    const { loadContracts } = await import("../dist/feynjs-contracts.mjs");
+    const catalog = loadContracts(JSON.parse(readFileSync(file ?? 0, "utf8")));
+    if (action === "render") console.log(catalog.render(model, example));
+    else {
+      const result = catalog.inspect(model, example);
+      console.log(JSON.stringify(result, null, 2));
+      if (result.findings.some(f => f.status !== "pass")) process.exitCode = 1;
+    }
+  } else if (command === "cache") fillCache(flags.file ?? ".");
   else if (command === "import") await importPictures(readFileSync(flags.file ?? 0, "utf8"));
   else if (commands[command]) console.log(commands[command](readInput(flags.file)));
   else { console.error(USAGE); process.exit(2); }

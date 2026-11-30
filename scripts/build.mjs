@@ -16,6 +16,9 @@ const tikz = { ...common, entryPoints: ["src/tikz.ts"] };
 outputs.push("dist/feynjs-tikz.mjs", "dist/feynjs-tikz.min.js");
 await build({ ...tikz, format: "esm", outfile: outputs[3] });
 await build({ ...tikz, format: "iife", globalName: "feynjsTikz", minify: true, outfile: outputs[4] });
+// Model cards are optional. Keep their validator out of the drawing bundles.
+await build({ ...common, entryPoints: ["src/contracts/index.ts"], format: "esm",
+  external: ["zod"], outfile: "dist/feynjs-contracts.mjs" });
 // (the full file, feynjs-full.min.js: everything, the tools included, on the same global, for a
 // page that wants check, measure, describe or toTikz, such as the playground, which loads it in
 // place of feynjs.min.js when asked for TikZ; the tools need the whole engine, so a file of the
