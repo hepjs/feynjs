@@ -120,7 +120,8 @@ npx feynjs render diagram.feyn > diagram.svg     # also: tikz, check, describe, 
 ```
 
 **Physics model cards.** The CLI ships SM, MSSM-SLHA2, NMSSM-P1, dark-sector models and
-SMEFTsim flavor/input variants. List the available models or draw the registered
+SMEFTsim flavor/input variants. Each model references the shared
+[particle registry](contracts/particles.json) by short stable UID. List the available models or draw the registered
 SM neutral-current vertex with the Z on the incoming leg.
 
 ```sh

@@ -39,6 +39,11 @@
       "pid": "p008",
       "name": "UFO propagator symbol",
       "type": "category"
+    },
+    {
+      "pid": "p009",
+      "name": "mixing basis of the mass eigenstate",
+      "type": "category"
     }
   ],
   "rules": [

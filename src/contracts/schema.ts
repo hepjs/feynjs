@@ -40,6 +40,7 @@ export const contractSchema = z.strictObject({
   properties: z.array(property), rules: z.array(rule), particles: z.array(particle),
   models: z.array(model).min(1), examples: z.array(example),
 });
+export const modelCardJSONSchema = () => z.toJSONSchema(model);
 export const contractJSONSchema = () => z.toJSONSchema(contractSchema);
 export type Catalog = z.infer<typeof contractSchema>;
 export type Property = Catalog["properties"][number];

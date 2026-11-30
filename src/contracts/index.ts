@@ -1,8 +1,10 @@
+import libraryParticles from "feynjs/contracts/particles" with { type: "json" };
+import quantumNumbers from "feynjs/contracts/quantum-numbers" with { type: "json" };
 import type { Diagram, Vertex } from "../model.ts";
 import { renderDiagram } from "../render/render.ts";
 import { contractSchema, type Catalog, type Example, type Particle, type Rule } from "./schema.ts";
 import { evaluate, validateRule, validateValue, type Contribution } from "./rules.ts";
-export { contractJSONSchema } from "./schema.ts";
+export { contractJSONSchema, modelCardJSONSchema } from "./schema.ts";
 export type { Catalog } from "./schema.ts";
 
 function index<T>(items: T[], key: (item: T) => string) {
@@ -23,7 +25,12 @@ function requireRef<T>(map: Map<string, T>, key: string, context: string): T {
 
 /** Parse the complete catalog once. The returned operations only see the selected model. */
 export function loadContracts(input: unknown) {
-  const catalog = contractSchema.parse(input);
+  // A distributed model card references the built-in registry. Standalone
+  // catalogs carry their own definitions, including historical particle UIDs.
+  const isCard = input !== null && typeof input === "object" && "uid" in input;
+  const catalog = contractSchema.parse(isCard ? {
+    schemaVersion: 1, ...quantumNumbers, particles: libraryParticles, models: [input], examples: [],
+  } : input);
   const { particles, properties, rules, models, examples } = catalog;
   index([...particles, ...models, ...examples], item => item.uid);
   index([...properties, ...rules], item => item.pid);
@@ -73,6 +80,12 @@ export function loadContracts(input: unknown) {
   }
   // An API consumer can annotate its result without mutating the loaded catalog.
   return { inspect: (model: string, example: string) => structuredClone(resolve(model, example)), render,
+    listVertices(modelUid: string) {
+      const scope = requireRef(scopes, modelUid, "model");
+      return [...scope.interactions.values()].map(v => ({
+        id: v.id, fields: v.particles.map(uid => scope.resolve(uid).name),
+      }));
+    },
     inspectVertex: (model: string, id: string, incomingSlots: number | number[] = 0) => structuredClone(vertex(model, id, incomingSlots)),
     renderVertex: (model: string, id: string, incomingSlots: number | number[] = 0) => draw(vertex(model, id, incomingSlots)) };
 }

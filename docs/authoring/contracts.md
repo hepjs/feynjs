@@ -14,12 +14,14 @@ An explicit `"interactions": []` therefore declares zero allowed interactions.
 
 ## Built-in particle physics models
 
-The distribution contains 23 individually loadable UFO catalogs. Counts include
-antiparticles, ghosts, Goldstones and auxiliary fields when declared upstream.
-Field UIDs are scoped by model. Different parameter and flavor conventions
-retain their own definitions.
+All 23 built-in model cards refer to one list of **220 particle definitions**
+in `contracts/particles.json`. Each `contracts/models/*.json` file contains
+the model UID, source, enabled rule PIDs, example UIDs, particle UIDs and
+interactions. Both membership and the ordered legs of each interaction use the
+same global UIDs. Counts below include each membership, including antiparticles,
+ghosts, Goldstones and auxiliary fields when declared upstream.
 
-| Source | Model cards | Field UIDs | Ordinary vertices |
+| Source | Model cards | Particle memberships | Ordinary vertices |
 | --- | ---: | ---: | ---: |
 | MadGraph SM | 1 | 43 | 153 |
 | MadGraph MSSM-SLHA2 | 1 | 98 | 822 |
@@ -27,6 +29,27 @@ retain their own definitions.
 | LHC Dark Matter Working Group | 10 | 507 | 1,842 |
 | SMEFTsim | 10 | 360 | 19,349 |
 | Total | 23 | 1,109 | 23,320 |
+
+Particle UIDs are append-only serial numbers such as `u000038`. New definitions
+take the next number in the committed registry. Retain historical rows when a
+model drops a field. Updating an unrelated card or changing model order leaves
+existing UIDs intact. PDG codes are stored separately as property `p004`.
+
+The importer compares the complete declared field and its conjugate, including
+self-conjugacy, sparse properties, names, labels and drawing conventions.
+Masses, widths and propagators are symbolic references that resolve in the
+selected source model. Model-specific couplings belong to the model card.
+Record additional distinctions as properties in the import manifest when the
+UFO particle table alone cannot express them. For example, `p009` records the
+neutral Higgs and neutralino mixing bases for the two supersymmetric UFOs.
+The NMSSM neutralino basis includes the singlino. [Physics reference](https://link.springer.com/article/10.1140/epjc/s10052-022-11059-5)
+
+| Particle definition | Models | Global UID |
+| --- | --- | --- |
+| Electron, mass parameter `Me` | SM and type-II 2HDM+a | `u000038` |
+| Electron, mass parameter `ZERO` | MSSM-SLHA2 and NMSSM-P1 | `u000061` |
+| Lightest neutralino, four-component mixing basis | MSSM-SLHA2 | `u000044` |
+| Lightest neutralino, five-component mixing basis | NMSSM-P1 | `u000211` |
 
 The dark-sector collection covers the two pseudoscalar 2HDM implementations,
 three fermion portals, a monojet t-channel model and four Higgs/mediator
@@ -74,6 +97,16 @@ python3 scripts/import-ufo.py UFO_DIRECTORY my-model PINNED_SOURCE_URL contracts
 ```
 
 Register the new model in `contracts/sources.json` to expose it through the CLI.
+The importer reuses known definitions and appends new particle/conjugate
+records to the registry before publishing the model card. Pass
+`--particles PATH` to use a separate registry during a trial import.
+
+For programmatic access, `feynjs/contracts/particles` exports the global JSON
+list and `feynjs/contracts/model-schema` describes a reference-only card.
+`loadContracts(sm)` resolves its UIDs against this list. To migrate a saved
+reference from the former `<model>.pdg<signed-code>` format, select the
+original model's members and look up `p004` within that set. Existing
+self-contained catalogs passed to `loadContracts` still resolve their own UIDs.
 
 ## Schema version 1
 

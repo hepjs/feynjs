@@ -3,6 +3,8 @@ import argparse
 import ast
 from fractions import Fraction
 import json
+import re
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
@@ -43,7 +45,7 @@ def symbol(node, module):
     return node.attr
 
 
-def particles(path, model):
+def particles(path):
     records, conjugates = {}, {}
     for key, func, args in declarations(path):
         if isinstance(func, ast.Attribute) and func.attr == "anti" and isinstance(func.value, ast.Name):
@@ -70,7 +72,7 @@ def particles(path, model):
         line = {-1: "dot", 1: "dash", 2: "plain", 3: "coil" if color == 8 else "wave"}[spin_code]
         arrow = (-1 if anti else 1) if spin_code == 2 and conjugates[key] != key else 0
         name = ast.literal_eval(args["antiname" if anti else "name"])
-        cards[key] = dict(uid=f"{model}.pdg{pdg}", name=name, label=name, line=line, arrow=arrow,
+        cards[key] = dict(name=name, label=name, line=line, arrow=arrow,
                           properties={"p001": exact(number(args["charge"]) * (-1 if anti else 1)),
                                       "p002": exact(spin), "p003": COLORS[color], "p004": pdg,
                                       "p005": "ghost" if ghost else "goldstone" if goldstone else "field",
@@ -78,15 +80,15 @@ def particles(path, model):
         if "propagator" in args:
             cards[key]["properties"]["p008"] = symbol(args["propagator"], "Prop")
     for key, card in cards.items():
-        card["antiparticle"] = cards[conjugates[key]]["uid"]
+        card["antiparticle"] = conjugates[key]
     return cards
 
 
-def vertices(path, fields):
+def vertices(path, uids):
     for key, func, args in declarations(path):
         if not isinstance(func, ast.Name) or func.id != "Vertex":
             raise ValueError(f"{path}: unsupported vertex {key}")
-        refs = [fields[symbol(p, "P")]["uid"] for p in args["particles"].elts]
+        refs = [uids[symbol(p, "P")] for p in args["particles"].elts]
         couplings = args["couplings"]
         yield dict(id=ast.literal_eval(args["name"]), particles=refs, color=ast.literal_eval(args["color"]),
                    lorentz=[symbol(l, "L") for l in args["lorentz"].elts],
@@ -94,20 +96,78 @@ def vertices(path, fields):
                               for slot, value in zip(couplings.keys, couplings.values)])
 
 
-def write_catalog(directory, model, source, output):
-    registry = json.loads((CONTRACTS / "quantum-numbers.json").read_text())
-    props, rules = registry["properties"], registry["rules"]
-    fields = particles(directory / "particles.py", model)
-    interactions = list(vertices(directory / "vertices.py", fields))
-    particle_cards = list(fields.values())
-    head = dict(uid=model, particles=[c["uid"] for c in particle_cards], rules=["p101"], examples=[], source=source)
-    # One record per line keeps upstream diffs reviewable even for the MSSM.
-    def rows(items):
-        return "[\n" + ",\n".join("    " + json.dumps(item, ensure_ascii=False) for item in items) + "\n  ]"
-    output.write_text('{\n  "schemaVersion": 1,\n  "properties": ' + rows(props) +
-                      ',\n  "rules": ' + rows(rules) + ',\n  "particles": ' + rows(particle_cards) +
-                      ',\n  "models": [' + json.dumps(head)[:-1] + ', "interactions": ' + rows(interactions) +
-                      '}],\n  "examples": []\n}\n', encoding="utf-8")
+def definition_key(card, partner):
+    # Compare both ends before allocating either UID. In particular a neutral
+    # Dirac field and a self-conjugate Majorana field cannot share a definition.
+    def attributes(field):
+        return {k: v for k, v in field.items() if k not in ("uid", "antiparticle")}
+    return json.dumps([attributes(card), card is partner, attributes(partner) if partner else None], sort_keys=True)
+
+
+def register_fields(fields, registry):
+    existing = {p["uid"]: p for p in registry}
+    if len(existing) != len(registry) or any(not re.fullmatch(r"u[0-9]{6,}", uid) for uid in existing):
+        raise ValueError("Invalid or duplicate particle UID in global registry")
+    keys = {}
+    for uid, card in existing.items():
+        partner = existing[card["antiparticle"]] if "antiparticle" in card else None
+        if partner and partner.get("antiparticle") != uid:
+            raise ValueError(f"Invalid antiparticle for {uid}")
+        keys[definition_key(card, partner)] = uid
+    if len(keys) != len(registry):
+        raise ValueError("Duplicate particle definition in global registry")
+    highest = max((int(uid[1:]) for uid in existing), default=0)
+    uids = {}
+    for symbol, card in fields.items():
+        key = definition_key(card, fields[card["antiparticle"]])
+        if key not in keys:
+            highest += 1
+            keys[key] = f"u{highest:06d}"
+        uids[symbol] = keys[key]
+    if len(set(uids.values())) != len(fields):
+        raise ValueError("Indistinguishable fields in one model: add a distinguishing property")
+    for symbol, uid in uids.items():
+        if uid not in existing:
+            card = fields[symbol]
+            registry.append({"uid": uid, **card, "antiparticle": uids[card["antiparticle"]]})
+    return uids
+
+
+def rows(items):
+    # One record per line for reviewable particle and interaction diffs.
+    return "[\n" + ",\n".join("  " + json.dumps(item, ensure_ascii=False) for item in items) + "\n]"
+
+
+def replace_text(path, text):
+    with TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / path.name
+        staged.write_text(text, encoding="utf-8")
+        staged.replace(path)
+
+
+def write_catalog(directory, model, source, output, particle_file):
+    fields = particles(directory / "particles.py")
+    additions = json.loads((CONTRACTS / "sources.json").read_text()).get("fieldProperties", {}).get(model, {})
+    by_name = {p["name"]: p for p in fields.values()}
+    for name, props in additions.items():
+        by_name[name]["properties"].update(props)
+
+    # Keep sequential allocation consistent across concurrent imports. Publish
+    # new definitions first so an interrupted import leaves all cards resolvable.
+    lock = particle_file.with_suffix(".lock")
+    lock.mkdir()
+    try:
+        registry = json.loads(particle_file.read_text()) if particle_file.exists() else []
+        count = len(registry)
+        uids = register_fields(fields, registry)
+        interactions = list(vertices(directory / "vertices.py", uids))
+        head = dict(uid=model, particles=list(uids.values()), rules=["p101"], examples=[], source=source)
+        text = json.dumps(head, indent=2)[:-2] + ',\n  "interactions": ' + rows(interactions) + "\n}\n"
+        if len(registry) != count:
+            replace_text(particle_file, rows(registry) + "\n")
+        replace_text(output, text)
+    finally:
+        lock.rmdir()
 
 
 if __name__ == "__main__":
@@ -116,5 +176,6 @@ if __name__ == "__main__":
     parser.add_argument("model", help="Model UID")
     parser.add_argument("source", help="Pinned upstream source URL")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--particles", type=Path, default=CONTRACTS / "particles.json", help="Global UID registry")
     args = parser.parse_args()
-    write_catalog(args.directory, args.model, args.source, args.output)
+    write_catalog(args.directory, args.model, args.source, args.output, args.particles)

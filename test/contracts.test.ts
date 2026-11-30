@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { check, render } from "../src/index.ts";
-import { contractJSONSchema, loadContracts, type Catalog } from "../src/contracts/index.ts";
+import { contractJSONSchema, loadContracts, modelCardJSONSchema, type Catalog } from "../src/contracts/index.ts";
 
 const file = "contracts/beta-decay.json";
 const fresh = (): Catalog => JSON.parse(readFileSync(file, "utf8"));
@@ -123,7 +123,8 @@ test("published JSON Schema matches runtime definitions and CLI inspects and ren
   assert.notEqual(cli("inspect", "nucleon-eft", "beta-valence", file).status, 0);
 });
 
-const imported = (id: string): Catalog => JSON.parse(readFileSync(`contracts/models/${id}.json`, "utf8"));
+const library: Catalog["particles"] = JSON.parse(readFileSync("contracts/particles.json", "utf8"));
+const imported = (id: string): Catalog["models"][number] => JSON.parse(readFileSync(`contracts/models/${id}.json`, "utf8"));
 
 test("ordinary drawings remain independent of a loaded physics model", () => {
   // This flavor combination is absent from the SM tree-level vertex table.
@@ -152,20 +153,14 @@ test("omitting the interaction table preserves legacy inspection and rendering",
 
 test("all shipped UFO vertices resolve, conserve charge and retain their tensor slots", () => {
   const sources = JSON.parse(readFileSync("contracts/sources.json", "utf8"));
-  const registry = JSON.parse(readFileSync("contracts/quantum-numbers.json", "utf8"));
   let fields = 0, vertices = 0;
   const allUids = new Set<string>();
   for (const [uid, [repo, path]] of Object.entries(sources.models) as [string, string[]][]) {
-    const data = imported(uid), book = loadContracts(data), model = data.models[0];
+    const model = imported(uid), book = loadContracts(model);
     assert.equal(model.uid, uid);
     assert.equal(model.source, sources.repositories[repo] + "/" + path);
-    assert.deepEqual(data.properties, registry.properties);
-    assert.deepEqual(data.rules, registry.rules);
-    for (const p of data.particles) {
-      assert.ok(!allUids.has(p.uid));
-      allUids.add(p.uid);
-    }
-    fields += data.particles.length;
+    for (const id of model.particles) allUids.add(id);
+    fields += model.particles.length;
     for (const v of model.interactions!) {
       const result = book.inspectVertex(uid, v.id);
       assert.deepEqual(result.interaction, v);
@@ -174,12 +169,39 @@ test("all shipped UFO vertices resolve, conserve charge and retain their tensor 
       vertices++;
     }
   }
+  assert.deepEqual(allUids, new Set(library.map(p => p.uid)));
+  assert.equal(library.length, 220);
+  assert.ok(library.every(p => /^u[0-9]{6,}$/.test(p.uid)));
   assert.equal(fields, 1109);
   assert.equal(vertices, 23320);
 });
 
+test("shared field definitions keep their global UID and distinct physics retains distinct UIDs", () => {
+  const member = (model: string, name: string) => {
+    const ids = new Set(imported(model).particles);
+    return library.find(p => p.name === name && ids.has(p.uid))!;
+  };
+  const electron = member("sm", "e-");
+  assert.equal(electron.uid, "u000038");
+  assert.equal(member("thdm-a-ii", "e-").uid, electron.uid);
+  const massless = member("mssm-slha2", "e-");
+  assert.equal(massless.properties.p006, "ZERO");
+  assert.notEqual(massless.uid, electron.uid);
+  assert.notEqual(massless.antiparticle, electron.antiparticle);
+  const mssm = member("mssm-slha2", "n1"), nmssm = member("nmssm-p1", "n1");
+  assert.equal(mssm.properties.p004, nmssm.properties.p004);
+  assert.notEqual(mssm.properties.p009, nmssm.properties.p009);
+  assert.notEqual(mssm.uid, nmssm.uid);
+  const sm = imported("sm");
+  sm.interactions![0].particles[0] = nmssm.uid;
+  assert.throws(() => loadContracts(sm), /unknown reference/);
+  assert.deepEqual(modelCardJSONSchema(), JSON.parse(readFileSync("contracts/model-schema.json", "utf8")));
+});
+
 test("crossing a UFO field conjugates outgoing legs and rejects unregistered field combinations", () => {
-  const data = imported("sm"), m = data.models[0], book = loadContracts(data);
+  const m = imported("sm"), book = loadContracts(m);
+  const data: Catalog = { schemaVersion: 1, ...JSON.parse(readFileSync("contracts/quantum-numbers.json", "utf8")),
+    models: [m], particles: library, examples: [] };
   const z = book.inspectVertex("sm", "V_108", 2);
   assert.deepEqual(z.lines.map(l => l.particle.properties.p004), [13, -13, 23]);
   assert.deepEqual(z.interaction.lorentz, ["FFV2", "FFV4"]);
@@ -189,7 +211,7 @@ test("crossing a UFO field conjugates outgoing legs and rejects unregistered fie
   m.examples.push(example.uid);
   data.examples.push(example);
   assert.deepEqual(loadContracts(data).inspect("sm", example.uid).matches, [{ vertex: "v", interactions: ["V_108"] }]);
-  example.lines[0].particle = "sm.pdg11";
+  example.lines[0].particle = "e-";
   assert.throws(() => loadContracts(data).inspect("sm", example.uid), /no registered interaction/);
   m.interactions![0].couplings[0][0] = 100;
   assert.throws(() => loadContracts(data), /coupling slot/);

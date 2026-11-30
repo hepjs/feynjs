@@ -62,15 +62,12 @@ async function contractCommand(args) {
   }
   if (!model || !Object.hasOwn(sources.models, model)) throw new Error(`Unknown built-in model: ${model}`);
   const data = read(new URL(`../contracts/models/${model}.json`, import.meta.url));
+  const book = loadContracts(data);
   if (action === "vertices" && args.length === 2) {
-    const names = new Map(data.particles.map(p => [p.uid, p.name]));
-    console.log(JSON.stringify(data.models[0].interactions.map(v => ({
-      id: v.id, fields: v.particles.map(uid => names.get(uid)),
-    })), null, 2));
+    console.log(JSON.stringify(book.listVertices(model), null, 2));
     return;
   }
   if (!id || extra.length || !["inspect-vertex", "render-vertex"].includes(action)) throw new Error(USAGE);
-  const book = loadContracts(data);
   if (arg !== undefined && !/^\d+(,\d+)*$/.test(arg)) throw new Error("Expected comma-separated incoming slot numbers");
   const incoming = arg === undefined ? 0 : arg.split(",").map(Number);
   if (action === "render-vertex") console.log(book.renderVertex(model, id, incoming));

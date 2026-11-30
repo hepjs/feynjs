@@ -101,5 +101,62 @@
   },
   "archiveSha256": {
     "nmssm-p1": "bdbe7982606aca3e6f7c7e4e3abeba053f2954657ac7450bfa8b709cd107112c"
+  },
+  "fieldProperties": {
+    "mssm-slha2": {
+      "n1": {
+        "p009": "bino, neutral wino, two neutral higgsinos"
+      },
+      "n2": {
+        "p009": "bino, neutral wino, two neutral higgsinos"
+      },
+      "n3": {
+        "p009": "bino, neutral wino, two neutral higgsinos"
+      },
+      "n4": {
+        "p009": "bino, neutral wino, two neutral higgsinos"
+      },
+      "h01": {
+        "p009": "two Higgs doublets"
+      },
+      "h02": {
+        "p009": "two Higgs doublets"
+      },
+      "A0": {
+        "p009": "two Higgs doublets"
+      }
+    },
+    "nmssm-p1": {
+      "n1": {
+        "p009": "bino, neutral wino, two neutral higgsinos, singlino"
+      },
+      "n2": {
+        "p009": "bino, neutral wino, two neutral higgsinos, singlino"
+      },
+      "n3": {
+        "p009": "bino, neutral wino, two neutral higgsinos, singlino"
+      },
+      "n4": {
+        "p009": "bino, neutral wino, two neutral higgsinos, singlino"
+      },
+      "n5": {
+        "p009": "bino, neutral wino, two neutral higgsinos, singlino"
+      },
+      "h01": {
+        "p009": "two Higgs doublets and a singlet"
+      },
+      "h02": {
+        "p009": "two Higgs doublets and a singlet"
+      },
+      "h03": {
+        "p009": "two Higgs doublets and a singlet"
+      },
+      "a01": {
+        "p009": "two Higgs doublets and a singlet"
+      },
+      "a02": {
+        "p009": "two Higgs doublets and a singlet"
+      }
+    }
   }
 }

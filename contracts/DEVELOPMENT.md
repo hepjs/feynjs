@@ -43,7 +43,7 @@ CP transformations and orbital angular momentum inference are outside v1.
 | Deliverable | Verification |
 | --- | --- |
 | 23 physics catalogs from four pinned sources | Recompile each pair of upstream tables with `scripts/import-ufo.py`. Compare JSON bytes and the original particle and vertex declaration counts. |
-| 1,109 model-scoped field UIDs and 23,320 ordinary interactions | The contract suite loads every card and checks all vertices for registered field content, tensor-slot references and exact electric charge. |
+| 1,109 memberships referencing 220 global field definitions and 23,320 ordinary interactions | The contract suite loads every card and checks all vertices for registered field content, tensor-slot references and exact electric charge. |
 | Crossing and model selection | Z to muons resolves the signed PDGs. A charge-balanced flavor-changing Z vertex is rejected in this SM. Invalid slot numbers and tensor indices are rejected. |
 | CLI, JavaScript and SVG | Exercise list, inspect and render for the SM neutral current, gluino–quark–squark, a pseudoscalar dark mediator and a four-top SMEFT contact interaction. |
 | Backwards compatibility | The original nucleon examples use the existing inspect/render entry points. The optional UFO interaction table additionally constrains model-aware examples. |
@@ -52,3 +52,17 @@ Sources are pinned in [sources.json](sources.json). Field counts include
 model-specific repetitions and unphysical fields. Tensor and parameter symbols
 refer to the source UFO. Parameter restrictions and numerical amplitudes are
 outside this catalog.
+
+## Global particle registry migration
+
+The 23 distributed model cards reference the append-only UID list in
+[particles.json](particles.json). The migration compared every original member's
+attributes and conjugate and all 23,320 ordered vertex definitions against the
+previous cards. The import manifest adds the mixing-basis property for 17
+supersymmetric fields. Reimporting each source against the committed registry
+in reverse model order reproduces the card bytes and the registry bytes.
+
+The regression suite covers shared electrons, distinct mass conventions,
+neutralinos with different mixing bases, global UID resolution and rejection
+of a registered field outside the selected model. The standalone beta-decay
+fixture continues to exercise legacy catalogs and their original UIDs.
