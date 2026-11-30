@@ -6,6 +6,12 @@ both examples in the [beta-decay catalog](https://github.com/hepjs/feynjs/blob/m
 use the title *Neutron beta decay*. One shows a nucleon current. The other shows
 the charged current between valence quarks.
 
+Existing `.feyn` drawings use the ordinary `render` and `check` entry points
+without selecting a physics model. On a model card, omitting `interactions`
+keeps the diagram's authored vertices and runs the selected property checks.
+Providing a table additionally enforces its allowed field combinations.
+An explicit `"interactions": []` therefore declares zero allowed interactions.
+
 ## Built-in particle physics models
 
 The distribution contains 23 individually loadable UFO catalogs. Counts include

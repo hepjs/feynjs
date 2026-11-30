@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { check, render } from "../src/index.ts";
 import { contractJSONSchema, loadContracts, type Catalog } from "../src/contracts/index.ts";
 
 const file = "contracts/beta-decay.json";
@@ -123,6 +124,31 @@ test("published JSON Schema matches runtime definitions and CLI inspects and ren
 });
 
 const imported = (id: string): Catalog => JSON.parse(readFileSync(`contracts/models/${id}.json`, "utf8"));
+
+test("ordinary drawings remain independent of a loaded physics model", () => {
+  // This flavor combination is absent from the SM tree-level vertex table.
+  const drawing = "Z > e- mu+";
+  const svg = render(drawing);
+  assert.match(svg, /<svg /);
+  loadContracts(imported("sm")).inspectVertex("sm", "V_108", 2);
+  assert.deepEqual(check(drawing), []);
+  assert.equal(render(drawing), svg);
+});
+
+test("omitting the interaction table preserves legacy inspection and rendering", () => {
+  const data = fresh();
+  assert.equal(data.models[0].interactions, undefined);
+  const result = example(data);
+  assert.equal("matches" in result, false);
+  assert.equal(result.findings[0].status, "pass");
+  const book = loadContracts(data);
+  assert.match(book.render("nucleon-eft", "beta-nucleon"), /<svg /);
+
+  // An explicitly empty table declares zero allowed interactions in this model.
+  data.models[0].interactions = [];
+  assert.throws(() => example(data), /no registered interaction/);
+  assert.equal(loadContracts(data).inspect("valence-quarks", "beta-valence").findings[0].status, "pass");
+});
 
 test("all shipped UFO vertices resolve, conserve charge and retain their tensor slots", () => {
   const sources = JSON.parse(readFileSync("contracts/sources.json", "utf8"));
