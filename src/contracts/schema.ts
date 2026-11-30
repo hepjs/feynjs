@@ -16,9 +16,16 @@ const particle = z.strictObject({
   properties: z.record(pid, value),
   line: z.enum(["plain", "triple", "wave", "coil", "dash", "dot"]),
   arrow: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+  antiparticle: uid.optional(),
   constituents: z.array(uid).min(2).optional(),
 });
+const interaction = z.strictObject({
+  id: uid, particles: z.array(uid).min(2), color: z.array(name).min(1), lorentz: z.array(name).min(1),
+  // UFO coupling keys index the ordered color and Lorentz bases.
+  couplings: z.array(z.tuple([z.int().nonnegative(), z.int().nonnegative(), name])).min(1),
+});
 const model = z.strictObject({
+  source: z.url().optional(), interactions: z.array(interaction).optional(),
   uid, particles: z.array(uid).min(1), rules: z.array(pid), examples: z.array(uid),
 });
 const example = z.strictObject({

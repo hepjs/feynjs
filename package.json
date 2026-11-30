@@ -41,6 +41,8 @@
   "exports": {
     ".": "./dist/feynjs.mjs",
     "./contracts": "./dist/feynjs-contracts.mjs",
+    "./contracts/models/*": "./contracts/models/*.json",
+    "./contracts/sources": "./contracts/sources.json",
     "./contracts/schema": "./contracts/schema.json",
     "./tikz": "./dist/feynjs-tikz.mjs",
     "./dist/*": "./dist/*"

@@ -14,7 +14,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { check, describe, explain, measure, render, toTikz } from "../dist/feynjs.mjs";
 
-const USAGE = "usage: feynjs <render|check|describe|explain|measure|tikz> [file] [--unit cm] [--picture]\n       feynjs contract <inspect|render> <model-uid> <example-uid> [catalog.json]\n       feynjs import [file.tex]\n       feynjs cache [dir]";
+const USAGE = "usage: feynjs <render|check|describe|explain|measure|tikz> [file] [--unit cm] [--picture]\n       feynjs contract <inspect|render> <model-uid> <example-uid> [catalog.json]\n       feynjs contract models | vertices <model> | <inspect-vertex|render-vertex> <model> <vertex> [incoming-slots]\n       feynjs import [file.tex]\n       feynjs cache [dir]";
 const args = process.argv.slice(2);
 const command = args[0];
 const flags = readFlags(args.slice(1));
@@ -34,16 +34,7 @@ const commands = {
 
 try {
   if (command === "contract") {
-    const [action, model, example, file, ...extra] = args.slice(1);
-    if (!["inspect", "render"].includes(action) || !model || !example || extra.length) throw new Error(USAGE);
-    const { loadContracts } = await import("../dist/feynjs-contracts.mjs");
-    const catalog = loadContracts(JSON.parse(readFileSync(file ?? 0, "utf8")));
-    if (action === "render") console.log(catalog.render(model, example));
-    else {
-      const result = catalog.inspect(model, example);
-      console.log(JSON.stringify(result, null, 2));
-      if (result.findings.some(f => f.status !== "pass")) process.exitCode = 1;
-    }
+    await contractCommand(args.slice(1));
   } else if (command === "cache") fillCache(flags.file ?? ".");
   else if (command === "import") await importPictures(readFileSync(flags.file ?? 0, "utf8"));
   else if (commands[command]) console.log(commands[command](readInput(flags.file)));
@@ -51,6 +42,44 @@ try {
 } catch (error) {
   console.error(`feynjs: ${error.message}`);
   process.exit(1);
+}
+
+async function contractCommand(args) {
+  const [action, model, id, arg, ...extra] = args;
+  const read = file => JSON.parse(readFileSync(file, "utf8"));
+  const { loadContracts } = await import("../dist/feynjs-contracts.mjs");
+  if (action === "inspect" || action === "render") {
+    if (!model || !id || extra.length) throw new Error(USAGE);
+    const book = loadContracts(read(arg ?? 0));
+    if (action === "render") console.log(book.render(model, id));
+    else printInspection(book.inspect(model, id));
+    return;
+  }
+  const sources = read(new URL("../contracts/sources.json", import.meta.url));
+  if (action === "models" && args.length === 1) {
+    console.log(JSON.stringify(Object.keys(sources.models)));
+    return;
+  }
+  if (!model || !Object.hasOwn(sources.models, model)) throw new Error(`Unknown built-in model: ${model}`);
+  const data = read(new URL(`../contracts/models/${model}.json`, import.meta.url));
+  if (action === "vertices" && args.length === 2) {
+    const names = new Map(data.particles.map(p => [p.uid, p.name]));
+    console.log(JSON.stringify(data.models[0].interactions.map(v => ({
+      id: v.id, fields: v.particles.map(uid => names.get(uid)),
+    })), null, 2));
+    return;
+  }
+  if (!id || extra.length || !["inspect-vertex", "render-vertex"].includes(action)) throw new Error(USAGE);
+  const book = loadContracts(data);
+  if (arg !== undefined && !/^\d+(,\d+)*$/.test(arg)) throw new Error("Expected comma-separated incoming slot numbers");
+  const incoming = arg === undefined ? 0 : arg.split(",").map(Number);
+  if (action === "render-vertex") console.log(book.renderVertex(model, id, incoming));
+  else printInspection(book.inspectVertex(model, id, incoming));
+}
+
+function printInspection(result) {
+  console.log(JSON.stringify(result, null, 2));
+  if (result.findings.some(f => f.status !== "pass")) process.exitCode = 1;
 }
 
 function readFlags(rest) {

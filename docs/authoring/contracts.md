@@ -6,6 +6,69 @@ both examples in the [beta-decay catalog](https://github.com/hepjs/feynjs/blob/m
 use the title *Neutron beta decay*. One shows a nucleon current. The other shows
 the charged current between valence quarks.
 
+## Built-in particle physics models
+
+The distribution contains 23 individually loadable UFO catalogs. Counts include
+antiparticles, ghosts, Goldstones and auxiliary fields when declared upstream.
+Field UIDs are scoped by model. Different parameter and flavor conventions
+retain their own definitions.
+
+| Source | Model cards | Field UIDs | Ordinary vertices |
+| --- | ---: | ---: | ---: |
+| MadGraph SM | 1 | 43 | 153 |
+| MadGraph MSSM-SLHA2 | 1 | 98 | 822 |
+| FeynRules NMSSM, P1 benchmark | 1 | 101 | 1,154 |
+| LHC Dark Matter Working Group | 10 | 507 | 1,842 |
+| SMEFTsim | 10 | 360 | 19,349 |
+| Total | 23 | 1,109 | 23,320 |
+
+The dark-sector collection covers the two pseudoscalar 2HDM implementations,
+three fermion portals, a monojet t-channel model and four Higgs/mediator
+models. SMEFTsim supplies general, MFV, U35, top and topU3l flavor choices,
+each with the Mw and alpha input schemes. Sources and exact revisions are
+listed in `contracts/sources.json`. The nucleon walkthrough below uses a
+separate teaching catalog.
+
+```sh
+feynjs contract models
+feynjs contract vertices sm
+feynjs contract inspect-vertex sm V_108 2
+feynjs contract render-vertex mssm-slha2 V_236 1 > gluino.svg
+feynjs contract render-vertex thdm-a-ii V_238 2 > mediator.svg
+feynjs contract render-vertex smeftsim-u35-mw V_1125 0,1 > four-top.svg
+```
+
+The slots are zero-based positions in the original ordered UFO field list.
+Choose the incoming slots (default 0). Crossing conjugates every outgoing
+field, including its charge and color representation. The layout keeps
+self-conjugate fermions arrowless. Each inspection reports the charge balance,
+the source vertex ID, color tensors, Lorentz symbols and their indexed
+coupling symbols. The SVG embeds the same record. For a hand-authored example
+in a model with an interaction table, inspection matches each vertex against
+the table, preserving multiplicities and returning every field-content match.
+
+```js
+import sm from "feynjs/contracts/models/sm" with { type: "json" };
+import { loadContracts } from "feynjs/contracts";
+const model = loadContracts(sm);
+const record = model.inspectVertex("sm", "V_108", 2);  // Z → μ⁻ μ⁺
+const svg = model.renderVertex("sm", "V_108", 2);
+```
+
+These catalogs describe the ordinary vertices in each source's
+`vertices.py`. A parameter point or restriction card may set a coupling to
+zero. The NMSSM card uses the published P1 benchmark export, which already omits zero terms. Kinematic accessibility, numerical amplitudes, counterterms and full
+process enumeration require the corresponding generator and parameter inputs.
+The UFO importer accepts explicit Particle, anti() and Vertex declarations.
+To add a compatible model, supply its directory, a unique model UID, the
+pinned source URL and an output file:
+
+```sh
+python3 scripts/import-ufo.py UFO_DIRECTORY my-model PINNED_SOURCE_URL contracts/models/my-model.json
+```
+
+Register the new model in `contracts/sources.json` to expose it through the CLI.
+
 ## Schema version 1
 
 A catalog is one JSON document. The package exports its JSON Schema as

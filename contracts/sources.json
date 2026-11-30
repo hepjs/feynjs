@@ -1,0 +1,105 @@
+{
+  "repositories": {
+    "mg": "https://github.com/mg5amcnlo/mg5amcnlo/tree/a5b17913ef0b6e1c872016f94d0fb610207dab47",
+    "dm": "https://github.com/LHC-DMWG/model-repository/tree/221babba006915fd33a4e2c81c8f97aa079e4db9",
+    "eft": "https://github.com/SMEFTsim/SMEFTsim/tree/db7d4a80bdcff424eee27dde71f1eb09ac894039",
+    "fr": "https://cp3.irmp.ucl.ac.be/projects/feynrules/raw-attachment/wiki/NMSSM"
+  },
+  "models": {
+    "sm": [
+      "mg",
+      "models/sm"
+    ],
+    "mssm-slha2": [
+      "mg",
+      "models/MSSM_SLHA2"
+    ],
+    "fermion-portal-complex": [
+      "dm",
+      "models/FermionPortal/FermionPortalComplex/Fermion_Portal_Complex_UFO"
+    ],
+    "fermion-portal-dirac": [
+      "dm",
+      "models/FermionPortal/FermionPortalDirac/Fermion_Portal_Dirac_UFO"
+    ],
+    "fermion-portal-majorana": [
+      "dm",
+      "models/FermionPortal/FermionPortalMajorana/Fermion_Portal_Majorana_UFO"
+    ],
+    "higgs-zb": [
+      "dm",
+      "models/Higgs_ZB_UFO"
+    ],
+    "higgs-hzpzp": [
+      "dm",
+      "models/Higgs_hzpzp_UFO"
+    ],
+    "higgs-scalar": [
+      "dm",
+      "models/Higgs_scalar_UFO"
+    ],
+    "monojet-tchannel": [
+      "dm",
+      "models/Monojet_tChannel/contributed_by_MariaGiuliaRatti_And_MillieMcDonald/tchannel/UFO_dmS_T"
+    ],
+    "thdm-a-ii": [
+      "dm",
+      "models/Pseudoscalar_2HDM"
+    ],
+    "thdm-a-i": [
+      "dm",
+      "models/Pseudoscalar_2HDMI"
+    ],
+    "zp-higgs": [
+      "dm",
+      "models/ZpHiggs_UFO"
+    ],
+    "smeftsim-mfv-mw": [
+      "eft",
+      "UFO_models/SMEFTsim_MFV_MwScheme_UFO"
+    ],
+    "smeftsim-mfv-alpha": [
+      "eft",
+      "UFO_models/SMEFTsim_MFV_alphaScheme_UFO"
+    ],
+    "smeftsim-u35-mw": [
+      "eft",
+      "UFO_models/SMEFTsim_U35_MwScheme_UFO"
+    ],
+    "smeftsim-u35-alpha": [
+      "eft",
+      "UFO_models/SMEFTsim_U35_alphaScheme_UFO"
+    ],
+    "smeftsim-general-mw": [
+      "eft",
+      "UFO_models/SMEFTsim_general_MwScheme_UFO"
+    ],
+    "smeftsim-general-alpha": [
+      "eft",
+      "UFO_models/SMEFTsim_general_alphaScheme_UFO"
+    ],
+    "smeftsim-topu3l-mw": [
+      "eft",
+      "UFO_models/SMEFTsim_topU3l_MwScheme_UFO"
+    ],
+    "smeftsim-topu3l-alpha": [
+      "eft",
+      "UFO_models/SMEFTsim_topU3l_alphaScheme_UFO"
+    ],
+    "smeftsim-top-mw": [
+      "eft",
+      "UFO_models/SMEFTsim_top_MwScheme_UFO"
+    ],
+    "smeftsim-top-alpha": [
+      "eft",
+      "UFO_models/SMEFTsim_top_alphaScheme_UFO"
+    ],
+    "nmssm-p1": [
+      "fr",
+      "p1_ufo.tgz"
+    ]
+  },
+  "archiveSha256": {
+    "nmssm-p1": "bdbe7982606aca3e6f7c7e4e3abeba053f2954657ac7450bfa8b709cd107112c"
+  }
+}

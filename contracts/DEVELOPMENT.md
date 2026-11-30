@@ -37,3 +37,18 @@ The catalog records explicit diagrams and checks supplied quantum numbers.
 New definitions using an existing type require only card data. A new
 combination law needs its own tested operator. Interaction generation, general
 CP transformations and orbital angular momentum inference are outside v1.
+
+## UFO model library acceptance
+
+| Deliverable | Verification |
+| --- | --- |
+| 23 physics catalogs from four pinned sources | Recompile each pair of upstream tables with `scripts/import-ufo.py`. Compare JSON bytes and the original particle and vertex declaration counts. |
+| 1,109 model-scoped field UIDs and 23,320 ordinary interactions | The contract suite loads every card and checks all vertices for registered field content, tensor-slot references and exact electric charge. |
+| Crossing and model selection | Z to muons resolves the signed PDGs. A charge-balanced flavor-changing Z vertex is rejected in this SM. Invalid slot numbers and tensor indices are rejected. |
+| CLI, JavaScript and SVG | Exercise list, inspect and render for the SM neutral current, gluino–quark–squark, a pseudoscalar dark mediator and a four-top SMEFT contact interaction. |
+| Backwards compatibility | The original nucleon examples use the existing inspect/render entry points. The optional UFO interaction table additionally constrains model-aware examples. |
+
+Sources are pinned in [sources.json](sources.json). Field counts include
+model-specific repetitions and unphysical fields. Tensor and parameter symbols
+refer to the source UFO. Parameter restrictions and numerical amplitudes are
+outside this catalog.

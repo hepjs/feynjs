@@ -121,3 +121,66 @@ test("published JSON Schema matches runtime definitions and CLI inspects and ren
   assert.match(rendered.stdout, /<svg /);
   assert.notEqual(cli("inspect", "nucleon-eft", "beta-valence", file).status, 0);
 });
+
+const imported = (id: string): Catalog => JSON.parse(readFileSync(`contracts/models/${id}.json`, "utf8"));
+
+test("all shipped UFO vertices resolve, conserve charge and retain their tensor slots", () => {
+  const sources = JSON.parse(readFileSync("contracts/sources.json", "utf8"));
+  const registry = JSON.parse(readFileSync("contracts/quantum-numbers.json", "utf8"));
+  let fields = 0, vertices = 0;
+  const allUids = new Set<string>();
+  for (const [uid, [repo, path]] of Object.entries(sources.models) as [string, string[]][]) {
+    const data = imported(uid), book = loadContracts(data), model = data.models[0];
+    assert.equal(model.uid, uid);
+    assert.equal(model.source, sources.repositories[repo] + "/" + path);
+    assert.deepEqual(data.properties, registry.properties);
+    assert.deepEqual(data.rules, registry.rules);
+    for (const p of data.particles) {
+      assert.ok(!allUids.has(p.uid));
+      allUids.add(p.uid);
+    }
+    fields += data.particles.length;
+    for (const v of model.interactions!) {
+      const result = book.inspectVertex(uid, v.id);
+      assert.deepEqual(result.interaction, v);
+      assert.ok(result.matches![0].interactions.includes(v.id));
+      assert.equal(result.findings[0].status, "pass", uid + "/" + v.id);
+      vertices++;
+    }
+  }
+  assert.equal(fields, 1109);
+  assert.equal(vertices, 23320);
+});
+
+test("crossing a UFO field conjugates outgoing legs and rejects unregistered field combinations", () => {
+  const data = imported("sm"), m = data.models[0], book = loadContracts(data);
+  const z = book.inspectVertex("sm", "V_108", 2);
+  assert.deepEqual(z.lines.map(l => l.particle.properties.p004), [13, -13, 23]);
+  assert.deepEqual(z.interaction.lorentz, ["FFV2", "FFV4"]);
+  assert.throws(() => book.inspectVertex("sm", "V_108", 3), /invalid incoming slot/);
+  const example: Catalog["examples"][number] = { uid: "test-decay", title: "Z decay", vertices: z.vertices,
+    lines: z.lines.map(l => ({ ...l, particle: l.particle.uid })) };
+  m.examples.push(example.uid);
+  data.examples.push(example);
+  assert.deepEqual(loadContracts(data).inspect("sm", example.uid).matches, [{ vertex: "v", interactions: ["V_108"] }]);
+  example.lines[0].particle = "sm.pdg11";
+  assert.throws(() => loadContracts(data).inspect("sm", example.uid), /no registered interaction/);
+  m.interactions![0].couplings[0][0] = 100;
+  assert.throws(() => loadContracts(data), /coupling slot/);
+});
+
+test("the installed CLI lists real models and draws SM, SUSY and dark-sector interactions", () => {
+  assert.equal(JSON.parse(cli("models").stdout).length, 23);
+  assert.ok(JSON.parse(cli("vertices", "sm").stdout).some((v: { id: string }) => v.id === "V_108"));
+  for (const [model, vertex, slot] of [["sm", "V_108", "2"], ["mssm-slha2", "V_236", "1"], ["thdm-a-ii", "V_238", "2"],
+    ["smeftsim-u35-mw", "V_1125", "0,1"]]) {
+    const info = cli("inspect-vertex", model, vertex, slot);
+    assert.equal(info.status, 0, info.stderr);
+    assert.equal(JSON.parse(info.stdout).findings[0].status, "pass");
+    const svg = cli("render-vertex", model, vertex, slot);
+    assert.equal(svg.status, 0, svg.stderr);
+    assert.match(svg.stdout, /<svg /);
+    assert.ok(svg.stdout.includes(vertex));
+    assert.doesNotMatch(svg.stdout, /NaN|Infinity/);
+  }
+});

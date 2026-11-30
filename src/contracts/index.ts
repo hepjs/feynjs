@@ -51,9 +51,34 @@ export function loadContracts(input: unknown) {
   function render(modelUid: string, exampleUid: string) {
     return draw(resolve(modelUid, exampleUid));
   }
+  function vertex(modelUid: string, id: string, incomingSlots: number | number[] = 0) {
+    const scope = requireRef(scopes, modelUid, "model");
+    const interaction = requireRef(scope.interactions, id, modelUid);
+    const slots = Array.isArray(incomingSlots) ? incomingSlots : [incomingSlots];
+    const incomingSet = new Set(slots);
+    if (!slots.length || slots.length === interaction.particles.length || slots.length !== incomingSet.size ||
+        slots.some(i => !Number.isInteger(i) || i < 0 || i >= interaction.particles.length)) {
+      throw new Error(`${id}: invalid incoming slots ${slots.join(",")}`);
+    }
+    const example: Example = { uid: id, title: `${modelUid} / ${id}`, vertices: [{ id: "v", role: "interaction" }], lines: [] };
+    interaction.particles.forEach((uid, i) => {
+      const incoming = incomingSet.has(i);
+      const leg = `leg${i}`;
+      example.vertices.push({ id: leg, role: incoming ? "in" : "out" });
+      const field = scope.resolve(uid);
+      example.lines.push({ from: incoming ? leg : "v", to: incoming ? "v" : leg,
+        particle: incoming ? uid : field.antiparticle! });
+    });
+    return { ...resolveExample(modelUid, example, scope), interaction, source: scope.source, incomingSlots: slots };
+  }
   // An API consumer can annotate its result without mutating the loaded catalog.
-  return { inspect: (model: string, example: string) => structuredClone(resolve(model, example)), render };
+  return { inspect: (model: string, example: string) => structuredClone(resolve(model, example)), render,
+    inspectVertex: (model: string, id: string, incomingSlots: number | number[] = 0) => structuredClone(vertex(model, id, incomingSlots)),
+    renderVertex: (model: string, id: string, incomingSlots: number | number[] = 0) => draw(vertex(model, id, incomingSlots)) };
 }
+
+// Sort a copy. UFO field order still indexes the color and Lorentz tensors.
+const fieldKey = (fields: string[]) => [...fields].sort().join(",");
 
 function makeScope(model: Catalog["models"][number], particles: Map<string, Particle>,
   rules: Map<string, Rule>, examples: Map<string, Example>) {
@@ -63,6 +88,9 @@ function makeScope(model: Catalog["models"][number], particles: Map<string, Part
   const names = new Map<string, Particle[]>();
   for (const p of members.values()) {
     names.set(p.name, [...(names.get(p.name) ?? []), p]);
+    if (p.antiparticle && requireRef(members, p.antiparticle, p.uid).antiparticle !== p.uid) {
+      throw new Error(`${p.uid}: antiparticle link must be reciprocal`);
+    }
     for (const child of p.constituents ?? []) requireRef(members, child, p.uid);
   }
   function resolve(ref: string) {
@@ -72,7 +100,23 @@ function makeScope(model: Catalog["models"][number], particles: Map<string, Part
     if (matches.length !== 1) throw new Error(`${model.uid}: ambiguous ${ref}; use a particle UID`);
     return matches[0];
   }
-  return { resolve, rules: [...select(model.rules, rules).values()], examples: select(model.examples, examples) };
+  const interactions = index(model.interactions ?? [], item => item.id);
+  const byFields = new Map<string, string[]>();
+  for (const item of interactions.values()) {
+    const key = fieldKey(item.particles);
+    byFields.set(key, [...(byFields.get(key) ?? []), item.id]);
+    for (const uid of item.particles) {
+      if (!requireRef(members, uid, item.id).antiparticle) throw new Error(`${uid}: missing antiparticle link`);
+    }
+    const slots = new Set<string>();
+    for (const [c, l] of item.couplings) {
+      if (c >= item.color.length || l >= item.lorentz.length || slots.has(`${c},${l}`)) {
+        throw new Error(`${item.id}: invalid or duplicate coupling slot (${c},${l})`);
+      }
+      slots.add(`${c},${l}`);
+    }
+  }
+  return { resolve, interactions, byFields: model.interactions ? byFields : undefined, source: model.source, rules: [...select(model.rules, rules).values()], examples: select(model.examples, examples) };
 }
 
 function resolveExample(modelUid: string, example: Example, scope: ReturnType<typeof makeScope>) {
@@ -85,11 +129,18 @@ function resolveExample(modelUid: string, example: Example, scope: ReturnType<ty
     return { from, to, particle: definition };
   });
   const findings: ReturnType<typeof evaluate>[] = [];
+  const matches: { vertex: string; interactions: string[] }[] = [];
   if (!example.vertices.some(v => v.role === "in")) throw new Error(`${example.uid}: expected an incoming leg`);
   for (const { id, role } of vertices.values()) {
     const terms = incidence.get(id)!;
     if (role === "interaction") {
       if (terms.length < 2) throw new Error(`${id}: expected at least two incident ends`);
+      if (scope.byFields) {
+        const fields = terms.map(t => t.sign === 1 ? t.particle.uid : t.particle.antiparticle);
+        const candidates = fields.every((f): f is string => f !== undefined) && scope.byFields.get(fieldKey(fields));
+        if (!candidates) throw new Error(`${modelUid} / ${id}: no registered interaction for ${fields.join(", ")}`);
+        matches.push({ vertex: id, interactions: candidates });
+      }
       for (const rule of scope.rules) findings.push(evaluate(rule, id, terms));
     } else if (terms.length !== 1 || terms[0].sign !== (role === "in" ? -1 : 1)) {
       throw new Error(`${id}: external leg must have one line in its physical direction`);
@@ -118,7 +169,7 @@ function resolveExample(modelUid: string, example: Example, scope: ReturnType<ty
     return { particle: definition, legs };
   });
   return { schemaVersion: 1, modelUid, exampleUid: example.uid, title: example.title,
-    vertices: example.vertices, lines, groups, findings };
+    vertices: example.vertices, lines, groups, findings, ...(scope.byFields ? { matches } : {}) };
 }
 
 function draw(result: ReturnType<typeof resolveExample>) {
