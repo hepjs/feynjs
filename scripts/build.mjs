@@ -107,21 +107,22 @@ function embeddedResources() {
   const hash=text=>JSON.stringify(createHash("sha256").update(text).digest("hex"));
   return {define:{__fontDigest:hash(JSON.stringify(data)),__shaperDigest:hash("scientific-outline-v1.0.0")},
     plugins:[{name:"outlines",setup(b){
+      // esbuild passes native absolute paths to plugin hooks, including backslashes on Windows.
       // The name registry needs just the drawing record, not a startup
       // expansion of every quark family. Unlisted names still resolve normally.
-      b.onResolve({filter:/^\.\/hadrons\.ts$/},args=>args.importer.endsWith("/particles/registry.ts")?
+      b.onResolve({filter:/^\.\/hadrons\.ts$/},args=>/[\\/]particles[\\/]registry\.ts$/.test(args.importer)?
         {path:"stock",namespace:"hadron-art"}:undefined);
       b.onLoad({filter:/.*/,namespace:"hadron-art"},()=>({loader:"js",resolveDir:process.cwd(),
         contents:'export {hadronNamed} from "./src/particles/hadrons.ts";export const namedHadrons=()=>('+JSON.stringify(hadrons)+')'}));
-      b.onLoad({filter:/\/semantics\/appearance\.ts$/},()=>({
+      b.onLoad({filter:/[\\/]semantics[\\/]appearance\.ts$/},()=>({
         loader:"js",contents:"export const appearance="+JSON.stringify(appearance)+",colours="+JSON.stringify(colours)
       }));
       // Parse static data with the JSON reader, avoiding thousands of
       // object literal initializers in the browser's script compiler.
-      b.onLoad({filter:/\/(?:[^/]+\.schema|classic\.(?:library|profile)|scientific\.library|basic\.library)\.json$/},({path})=>({
+      b.onLoad({filter:/[\\/](?:[^\\/]+\.schema|classic\.(?:library|profile)|scientific\.library|basic\.library)\.json$/},({path})=>({
         loader:"js",contents:"export default JSON.parse("+JSON.stringify(JSON.stringify(JSON.parse(readFileSync(path,"utf8"))))+")"
       }));
-      b.onLoad({filter:/\/serif\.json$/},()=>({loader:"js",contents:
+      b.onLoad({filter:/[\\/]serif\.json$/},()=>({loader:"js",contents:
         `const decode=${decode.toString()},packed=${JSON.stringify(packed)},table=Object.create(null);
           export default k=>table[k]??(packed[k]?(table[k]=decode(packed[k])):undefined);`}));
     }}]};
