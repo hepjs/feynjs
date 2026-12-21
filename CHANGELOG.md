@@ -3,9 +3,22 @@
 All notable changes, newest first. Versions follow [semantic versioning](https://semver.org): a
 layout that moves is a change, recorded here.
 
-## Unreleased
+## 1.0.0-rc.0 — release candidate
 
-- Model cards select particle definitions and property checks by ID. The contracts API and CLI inspect and render the two beta-decay examples, with their model and check results in the SVG.
+- **Breaking**. The default browser script, ESM module, CLI and integrations now
+  draw through layout and render contracts. The earlier renderer, force implementation,
+  separate full script and Studio preview bundle have been removed.
+- Keep `render(source)` for synchronous SVG. Use `documentView` for editable panels,
+  diagnostics, theme cards and reusable scenes. The `feynjs/studio` subpath aliases
+  the root module. Rebuild generated files and invalidate old caches at upgrade time.
+- Model cards refer to shared particles and property checks by ID. The contracts API
+  and CLI expose the interaction inventory and both proton definitions.
+- Playground includes Design Mode and Studio with a fixed engineering grid.
+  Optional GNN and Voronoi predictors load independently from `feynjs/experimental`.
+- SVG uses panel, owner, call and part IDs. Text is outlined. TikZ and PDF replay
+  scene geometry, so exported diagrams require no second layout.
+- Old theme objects and SVG CSS hooks need migration. Keep originals and roll
+  back by reinstalling the previous complete package.
 
 ## 0.10.3 — 2026-11-27
 

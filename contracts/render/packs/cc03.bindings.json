@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1, "kind": "bindings", "id": "cc03", "library": "reference",
+  "rules": [
+    {"id":"photon","input":"path","match":{"by":"model","model":"sm","uid":"u000001"},"priority":0,"rid":"r000002"},
+    {"id":"neutral","input":"path","match":{"by":"model","model":"sm","uid":"u000002"},"priority":0,"rid":"r000002"},
+    {"id":"positive","input":"path","match":{"by":"model","model":"sm","uid":"u000003"},"priority":0,"rid":"r000002"},
+    {"id":"negative","input":"path","match":{"by":"model","model":"sm","uid":"u000004"},"priority":0,"rid":"r000002"},
+    {"id":"matter","input":"path","match":{"by":"properties","all":[{"pid":"p002","equals":"1/2"},{"pid":"p005","equals":"field"}]},"priority":0,"rid":"r000005"}
+  ]
+}

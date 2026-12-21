@@ -76,8 +76,9 @@ l -- h1 [H]
 l -- h2 [H]
 ```
 
-The same diagram of vector-boson fusion to HH, drawn by three engines. Only the `layout:` line
-differs, and in the third panel three points placed by hand.
+The same diagram of vector-boson fusion to HH, drawn by the force layout, the grid and by hand.
+Only the `layout:` line differs, and in the third panel three points placed by hand. A fourth
+engine, the graph network, is selected the same way.
 
 ## Choosing an engine
 
@@ -88,12 +89,32 @@ One line in the source picks the engine. Leave it out and you get the force layo
 | `layout: default` (or `v2`) | the [force layout](#the-force-layout) | any diagram; nothing to set |
 | `layout: grid` | the force layout, then every line put on a [grid](#the-grid) | schematic drawings, with lines level or upright |
 | `layout: manual` | your own positions, the force layout for the rest ([by hand](#placing-points-by-hand)) | a figure you want point by point, as in TikZ-Feynman |
+| `layout: gnn` | the [graph network](#the-graph-network) | a learned placement, fit to the approved force layouts |
+| `layout: voronoi` | the [Voronoi layout](#the-voronoi-layout) | vertices as cells, for a spacing comparison with the force layout |
+| `layout: voronoi-particles` | the [Voronoi layout](#the-voronoi-layout), each propagator a cell | the same comparison, with a site on every line |
 
 The syntax doesn't choose the layout: a process line is turned into ordinary edges first, so both
 notations go through the same engine. In a block of panels each panel takes its own `layout:`
-line, as above. To use one engine for every diagram, set it in the theme:
-`render(source, { theme: { engine: "grid" } })` (`"v2"`, `"grid"` or `"manual"`). The older rule engine, `layout: v1`, is gone: a diagram that
-asks for it is drawn with the default, and [check](checks.md) says so.
+line, as above. The default runs the Classic profile. Replace obsolete `layout: v1`
+directives with `layout: default` before rendering.
+
+## The graph network
+
+The optional `layout: gnn` predictor starts from the layered seed. Locked points
+remain fixed. Playground loads the predictor when you select the mode. From a
+program pass it explicitly.
+
+```js
+import { render } from "feynjs";
+import { predict } from "feynjs/experimental";
+const svg = render("layout: gnn\ni -- v -- f", { predict });
+```
+
+## The Voronoi layout
+
+The same optional module implements `layout: voronoi` for vertex sites
+and `layout: voronoi-particles` for propagator sites. Use these experimental
+placements for comparison. Force remains the default.
 
 ## The force layout
 
@@ -747,12 +768,14 @@ From lightest touch to heaviest:
    many more steps; a mediator to a nucleus, say, gets room for the nucleus.
 4. **Pin a vertex.** `v at (2, 1)` fixes `v` in place, in propagator lengths with y up. The rest
    of the diagram is still laid out around it ([Placing points by hand](#placing-points-by-hand)).
-5. **Tune the rules.** Every angle, length and weight is a [theme setting](../setup/theme.md),
-   so you can change one for a whole page, or for one diagram:
+5. **Tune the rules.** Copy the Classic library and profile from `contracts/layout/packs/`.
+   Adjust the parameters on the copy. Pass the two documents to the layout stage.
 
 ```js
-// longer propagators
-feynjs.render(source, { theme: { forces: { lineLength: 1.2 } } });
+import { solve } from "feynjs/layout";
+const adjusted = structuredClone(profile);
+adjusted.params.lineLength = 1.2;
+const layout = solve(problem, { library, profile: adjusted });
 ```
 
 ## Why a line is where it is
@@ -791,7 +814,7 @@ c -- f3 [nu]
 
 The reasons are measured, not written by hand. The force layout's rules come in seven families:
 spacing, time, incoming, decays, mass, hadrons and loops (each family's settings are listed in the
-[theme reference](../setup/theme.md#layout-v2-forces-forces)). The diagram is settled again with
+[theme reference](../setup/theme.md#layout-settings)). The diagram is settled again with
 each family left out in turn. A family is a reason for a line when leaving it out changes that
 line, and the number in brackets is by how much: how far the line moves, in line lengths. The
 families a line depends on most come first. After them come the steps that run once the forces have settled,
@@ -812,3 +835,40 @@ right.
 `feynjs.measure(source)` scores a layout without anyone looking at it: crossings, crowded
 vertices and labels, the smallest angle at a vertex, stub lines. See
 [Checking diagrams](checks.md#measure).
+
+## Contract Studio
+
+Open **Playground → Studio** to edit a copy of a diagram. Select a point and enter coordinates or use the arrow keys. The engineering grid stays fixed while editing. **Fit view** explicitly resets the camera. **Share** makes a link containing the edited source. Anyone with the link can read the source. **Apply to source** updates the Playground text. Keep the original file when migrating.
+
+### Draw one document
+
+Import `feynjs` from the installed candidate. The `feynjs/studio` subpath resolves to this same module. For a simple SVG, `render(source)` remains synchronous. For editable panels, use the asynchronous document API.
+
+```js
+import { documentView, writeSVG, describeGraph } from "feynjs/studio";
+const source = "i [e-] -- a -- f [e-]";
+const { scene, panels, baseline } = await documentView(source);
+const title = panels.map(p => describeGraph(p.graph).title).join(" / ");
+const svg = writeSVG(scene, { prefix: "example", title });
+if (typeof svg !== "string") throw svg;
+```
+
+Give each embedded SVG a unique prefix. For inline typesetting, the baseline is measured from the bottom of the frame in points. Use `--- Name` to start a captioned panel. A point ID is local to its panel. For an animation, pass `phase` in the closed interval from zero to one for pulse opacity, or `reveal` for topological steps. The `frame(scene, progress)` helper selects complete owners in draw order.
+
+### Migrate a manuscript
+
+| Existing input | Studio workflow |
+| --- | --- |
+| CLI render, check or describe | Use `feynjs studio inspect original.feynjs` to inspect owners, graph, diagnostics, coordinates and calls. Use `feynjs studio svg original.feynjs > preview.svg` to render. |
+| Synchronous JS render | Keep `render(source)` for built-in resources. Use the Scene API above for external resources. |
+| LaTeX | Export `pdf` and include the vector file, or export `picture` for inclusion inside a TikZ document. Use `tikz` for standalone compilation. |
+| Python and Sphinx | Use `feynjs.studio.render` with the candidate CLI on PATH. Set `feynjs_studio = True` in the Sphinx extension for static inline SVG. |
+| Obsidian | Build the plugin with `node integrations/obsidian/build.mjs`. Install that directory alone in a test vault. |
+| MadGraph | Retain the exported topology. Use `feynjs DIR --svg` after `generate` in the plugin. Pass the exported text to `fromDSL` for a structured graph. A process string alone does not specify the diagrams selected by MadGraph. |
+| Old themes and DOM hooks | Port appearance to theme cards and select SVG paths by `data-panel` and `data-owner`. Regenerate cached pictures after upgrading. CLI import and cache commands remain available. |
+
+Review line directions, groups, units and labels before replacing figures. Read diagnostics on stderr or inspect the JSON envelope. Coincident distinct endpoints fail. Directions with missing kinematics are schematic. Experimental layouts require the optional predictor. To roll back, redeploy the previous package with the unchanged originals, then rebuild the whole site. Keep the two deployments separate.
+
+### Offline library imports
+
+Run `feynjs studio pack library.json` to validate and merge an independent pack into the bundled library. The command prints a library, a resource manifest and the added RIDs. Use `installPack(base, pack, theme, rename)` for explicit local ID remapping. The v0 exchange envelope uses `schemaVersion: 0`, `kind: "library"`, a library ID and cards with `id`. Local use and placement parts use `ref`. In v1 these card identifiers and references use `rid`. Unknown versions, duplicate keys, ambiguous references and unsupported operators are errors. No source file is rewritten.

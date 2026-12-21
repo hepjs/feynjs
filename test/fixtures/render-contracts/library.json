@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1, "kind": "library", "id": "reference",
+  "cards": [
+    { "rid": "r000001", "name": "Solid", "input": "path", "parts": [
+      { "key": "spine", "op": "stroke", "profile": { "kind": "solid" },
+        "ink": { "color": { "color": "ink" }, "width": { "length": "pen" } } }
+    ] },
+    { "rid": "r000002", "name": "Wave", "input": "path", "parts": [
+      { "key": "wave", "op": "stroke", "profile": { "kind": "wave", "amplitude": 2, "wavelength": { "length": "period" } },
+        "ink": { "color": { "color": "ink" }, "width": { "length": "pen" } } }
+    ] },
+    { "rid": "r000003", "name": "Coil", "input": "path", "parts": [
+      { "key": "coil", "op": "stroke", "profile": { "kind": "coil", "radius": 2.5, "pitch": 5, "aspect": 0.7 },
+        "ink": { "color": { "color": "ink" }, "width": { "length": "pen" } } }
+    ] },
+    { "rid": "r000004", "name": "Arrowhead", "input": "point", "parts": [
+      { "key": "triangle", "op": "shape", "paint": { "fill": { "color": "ink" } },
+        "contour": { "start": { "x": 4, "y": 0 }, "closed": true, "segments": [
+          { "op": "line", "to": { "x": -3, "y": 2 } }, { "op": "line", "to": { "x": -3, "y": -2 } }
+        ] } }
+    ] },
+    { "rid": "r000005", "name": "Directed stroke", "input": "path", "parts": [
+      { "key": "line", "op": "use", "rid": "r000001" },
+      { "key": "head", "op": "place", "rid": "r000004", "at": 0.5, "orient": "directed" }
+    ] },
+    { "rid": "r000006", "name": "Group envelope", "input": "region", "parts": [
+      { "key": "wash", "op": "fill", "color": { "color": "wash" }, "opacity": 0.6 },
+      { "key": "rim", "op": "stroke", "profile": { "kind": "dash", "on": 3, "off": 2 },
+        "ink": { "color": { "color": "ink" }, "width": 0.6 } }
+    ] },
+    { "rid": "r000007", "name": "Caption", "input": "point", "parts": [
+      { "key": "caption", "op": "text", "content": { "slot": "label" }, "align": "center",
+        "color": { "color": "ink" }, "size": { "length": "type" } }
+    ] },
+    { "rid": "r000008", "name": "Pair of inward arrows", "input": "path", "parts": [
+      { "key": "line", "op": "use", "rid": "r000001" },
+      { "key": "first", "op": "place", "rid": "r000004", "at": 0.32, "orient": "tangent" },
+      { "key": "second", "op": "place", "rid": "r000004", "at": 0.68, "orient": "reverse" }
+    ] },
+    { "rid": "r000012", "name": "Coil with spine", "input": "path", "parts": [
+      { "key": "outer", "op": "use", "rid": "r000003" },
+      { "key": "inner", "op": "use", "rid": "r000001" }
+    ] }
+  ]
+}

@@ -40,7 +40,8 @@ test("rendered model metadata identifies each definition and its checks", () => 
     assert.equal(record.contract.findings[0].rulePid, "p101");
     assert.ok(raw.includes(expected));
     assert.equal(record.edges.length, book.inspect(model, uid).lines.length);
-    assert.equal(svg.includes("feynjs-brace"), model === "valence-quarks");
+    assert.equal(record.groups.length>0, model === "valence-quarks");
+    for (const group of record.groups) assert.ok(svg.includes('data-owner="'+group.id+'"'));
   }
 });
 

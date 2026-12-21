@@ -1,0 +1,14 @@
+{
+  "lines": ["axis","styles","parallel","self","hidden","short","coincident","arcs","loop-arc","hidden-collapsed","arcs-collapsed","loop-arc-collapsed","parallel-collapsed","self-collapsed"],
+  "decorations": ["decorations","majorana","bend","reverse","flow","lifetime"],
+  "symbols": ["symbols","isolated","radiation","bundle","pair"],
+  "labels": ["fusion","decorations","vacuum","detector","fusion-collapsed","vacuum-collapsed","detector-collapsed"],
+  "groups": ["proton-eft","proton-valence","cap","bag","nucleus","flow","arcs"],
+  "objects": ["detector","lifetime"],
+  "views": ["reaction","chain","lattice","kinematic"],
+  "panels": ["cc03","steps","why","lifetime"],
+  "metadata": ["annihilation","sm-vertex","mssm-vertex","proton-eft","proton-valence","cc03-gamma","cc03-z","cc03-nu","cc03-nu-collapsed"],
+  "export": ["cc03","axis","symbols","decorations","steps"],
+  "tools": ["partial-pin","why","grid","rotate","cc03","grid-collapsed","rotate-collapsed"],
+  "engines": ["partial-pin","annihilation","grid","gnn","voronoi","particles","decay","virtual","triangle","box","shower","exchange-fan","plane","cascade","swap-win","swap-tie","oblique-box","outward","heavy-spine","fixed-box","oversize","triangle-collapsed","heavy-spine-collapsed","plane-collapsed","outward-collapsed","swap-tie-collapsed"]
+}

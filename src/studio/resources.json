@@ -1,0 +1,494 @@
+{
+  "mono": {
+    "id": "mono",
+    "sha256": "c49d8d5a522f53147939c16f4e91237ba329dcd216e4f7301e22fbcab01382e2"
+  },
+  "manifest": {
+    "kind": "resources",
+    "schemaVersion": 1,
+    "id": "local",
+    "operators": "1.0.0",
+    "library": {
+      "id": "scientific",
+      "sha256": "6b8ea9f9afea07a7d3a6fb8d8265a0b14880cc63474a39a274118d9dd989525a"
+    },
+    "theme": {
+      "id": "paper",
+      "sha256": "ac9cfe18350c33aa6c47fe9bb685f531e678e72e96f763b0f8c4e55f5ae8f053"
+    }
+  },
+  "stats": [
+    [
+      "r000001",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000002",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000003",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000004",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000005",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000012",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000009",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000010",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000011",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000006",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000008",
+      {
+        "leaves": 3,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000007",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": true,
+        "direction": false
+      }
+    ],
+    [
+      "r000013",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000014",
+      {
+        "leaves": 3,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000015",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000016",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000017",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000018",
+      {
+        "leaves": 3,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000019",
+      {
+        "leaves": 3,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000020",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000021",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000022",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000023",
+      {
+        "leaves": 3,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000024",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000025",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000026",
+      {
+        "leaves": 10,
+        "depth": 1,
+        "clips": 1,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000027",
+      {
+        "leaves": 10,
+        "depth": 1,
+        "clips": 1,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000028",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000029",
+      {
+        "leaves": 4,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000030",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000031",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000032",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000033",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000034",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000035",
+      {
+        "leaves": 4,
+        "depth": 3,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000036",
+      {
+        "leaves": 1,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000037",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000038",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": true,
+        "direction": false
+      }
+    ],
+    [
+      "r000039",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000040",
+      {
+        "leaves": 2,
+        "depth": 2,
+        "clips": 0,
+        "label": false,
+        "direction": true
+      }
+    ],
+    [
+      "r000041",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000042",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000043",
+      {
+        "leaves": 2,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000044",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000045",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000046",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ],
+    [
+      "r000047",
+      {
+        "leaves": 1,
+        "depth": 1,
+        "clips": 0,
+        "label": false,
+        "direction": false
+      }
+    ]
+  ],
+  "font": "901f592a6f69c0d0a8c6fd10ceb059947c3815ae3dbd1b96edbfca8c92d82ab5",
+  "shaper": "19f4f82864e34e132e9e6c890de33fe93c4c9b7d08b278cee1edc28cf4c5ad7d"
+}

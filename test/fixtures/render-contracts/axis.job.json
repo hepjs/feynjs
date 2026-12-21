@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1, "kind": "job", "id": "axis", "library": "reference", "theme": "paper",
+  "unit": "pt", "frame": { "x": 0, "y": 0, "width": 100, "height": 20 },
+  "calls": [
+    { "panel": "figure", "owner": "axis", "id": "base", "rid": "r000001", "z": 0,
+      "geometry": { "kind": "path", "start": { "x": 10, "y": 10 }, "segments": [{ "op": "line", "to": { "x": 90, "y": 10 } }] } }
+  ]
+}

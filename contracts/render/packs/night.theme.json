@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "kind": "theme",
+  "id": "night",
+  "colors": {
+    "ink": "#F3F6FB",
+    "wash": "#344855",
+    "flow": "#FFAB88"
+  },
+  "lengths": {
+    "pen": 1,
+    "period": 8,
+    "type": 11
+  }
+}

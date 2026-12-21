@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1, "kind": "job", "id": "exchange", "library": "reference", "theme": "paper",
+  "unit": "pt", "frame": {"x":0,"y":0,"width":188,"height":110},
+  "calls": [
+    {"panel":"p","owner":"i1","id":"inA","rid":"r000005","z":1,"direction":1,
+     "geometry":{"kind":"path","start":{"x":12,"y":96},"segments":[{"op":"line","to":{"x":94,"y":78}}]}},
+    {"panel":"p","owner":"i2","id":"inB","rid":"r000005","z":1,"direction":1,
+     "geometry":{"kind":"path","start":{"x":12,"y":14},"segments":[{"op":"line","to":{"x":94,"y":32}}]}},
+    {"panel":"p","owner":"e1","id":"exchange","rid":"r000012","z":1,
+     "geometry":{"kind":"path","start":{"x":94,"y":78},"segments":[
+       {"op":"quad","control":{"x":120,"y":55},"to":{"x":94,"y":32}}
+     ]}},
+    {"panel":"p","owner":"f1","id":"outA","rid":"r000009","z":1,
+     "geometry":{"kind":"path","start":{"x":94,"y":78},"segments":[{"op":"line","to":{"x":176,"y":96}}]}},
+    {"panel":"p","owner":"f2","id":"outB","rid":"r000009","z":1,
+     "geometry":{"kind":"path","start":{"x":94,"y":32},"segments":[{"op":"line","to":{"x":176,"y":14}}]}},
+    {"panel":"p","owner":"a","id":"v1","rid":"r000011","z":2,"geometry":{"kind":"point","at":{"x":94,"y":78}}},
+    {"panel":"p","owner":"b","id":"v2","rid":"r000011","z":2,"geometry":{"kind":"point","at":{"x":94,"y":32}}}
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "kind": "profile",
+  "id": "classic",
+  "library": "aesthetics",
+  "params": {
+    "lineLength": 1,
+    "legLength": 1,
+    "length": 20,
+    "legGive": 1,
+    "alignFinalStates": 1,
+    "alignStretch": 1.6,
+    "alignSteepest": 60,
+    "alignLevel": 20,
+    "alignGap": 0.35,
+    "evenAngles": 1,
+    "timeFlow": 2,
+    "timeOrder": 50,
+    "maxLean": 43,
+    "clearance": 20,
+    "margin": 0.3,
+    "vertexPad": 0.08,
+    "minAngle": 25,
+    "uprightExchange": 0.6,
+    "beamsScatter": 40,
+    "scatterAngle": 10,
+    "mirror": 2,
+    "passThroughEvenness": 0.3,
+    "beams": 4,
+    "finalPlane": 2,
+    "planeFirst": 0,
+    "stageShrink": 0.7,
+    "smallestLegStage": 0.7,
+    "lightOutside": 200,
+    "heavyCarriesOn": 20,
+    "heavyTurn": 12,
+    "wideLean": 60,
+    "lightFermionLean": 45,
+    "offShellFlow": 0.4,
+    "emittedFlow": 0.4,
+    "givenOffFlow": 0,
+    "givenOffLength": 0.75,
+    "givenOffTurn": 40,
+    "givenOffSide": 6,
+    "beamsMirror": 30,
+    "susyOpening": 50,
+    "susyProductLength": 0.8,
+    "susyProductHold": 4,
+    "restLevel": 100,
+    "equalProducts": 3,
+    "deeperFlow": 8,
+    "forwardFork": 25,
+    "heavyFlow": 22,
+    "depthEase": 0.5,
+    "noConverging": 20,
+    "hadron": 20,
+    "hadronSpacing": 0.6,
+    "mesonGap": 0.25,
+    "rail": 40,
+    "blobBeamLength": 0.75,
+    "blobBeamFlow": 0.2,
+    "convergeReach": 1.8,
+    "convergeLeeway": 4,
+    "settle": 0.8,
+    "loop": 20,
+    "loopLeg": 1,
+    "loopUpright": 6,
+    "pairTogether": 20,
+    "pairOpening": 16,
+    "decayOpening": 40
+  },
+  "solver": {
+    "method": "projectedBB",
+    "iterations": 1500,
+    "tolerance": 3e-06,
+    "difference": 1e-06,
+    "initialStep": 0.05,
+    "backtracks": 30,
+    "retryNudge": 0.001,
+    "curvatureFloor": 1e-12
+  },
+  "energy": [
+    "l000001",
+    "l000002",
+    "l000003",
+    "l000004",
+    "l000005",
+    "l000006",
+    "l000007",
+    "l000008",
+    "l000009",
+    "l000010",
+    "l000011",
+    "l000012",
+    "l000013",
+    "l000014",
+    "l000015",
+    "l000016",
+    "l000017",
+    "l000018",
+    "l000019",
+    "l000020",
+    "l000021",
+    "l000022",
+    "l000023",
+    "l000024",
+    "l000025",
+    "l000026"
+  ],
+  "hard": [
+    "l000101",
+    "l000102",
+    "l000103",
+    "l000104",
+    "l000105",
+    "l000106",
+    "l000107",
+    "l000108",
+    "l000109"
+  ],
+  "pipeline": [
+    {
+      "lid": "l000201",
+      "require": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000202",
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000203",
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000204",
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000205",
+      "require": [
+        "planeFirst"
+      ],
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000206",
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000207",
+      "require": [
+        "listed"
+      ],
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000208",
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000209",
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000210",
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000211",
+      "require": [
+        "planeFirst"
+      ],
+      "unless": [
+        "empty",
+        "grouped"
+      ]
+    },
+    {
+      "lid": "l000212",
+      "require": [
+        "alignEnds"
+      ],
+      "unless": [
+        "empty",
+        "planeFirst"
+      ]
+    },
+    {
+      "lid": "l000213",
+      "require": [
+        "listed"
+      ],
+      "unless": [
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000214",
+      "unless": [
+        "pinned",
+        "empty"
+      ]
+    },
+    {
+      "lid": "l000224",
+      "unless": [
+        "empty",
+        "pinned"
+      ]
+    },
+    {
+      "lid": "l000215"
+    },
+    {
+      "lid": "l000216",
+      "require": [
+        "grid"
+      ]
+    },
+    {
+      "lid": "l000217",
+      "require": [
+        "objects"
+      ]
+    },
+    {
+      "lid": "l000218",
+      "require": [
+        "oriented"
+      ]
+    },
+    {
+      "lid": "l000219",
+      "require": [
+        "snap"
+      ]
+    },
+    {
+      "lid": "l000220"
+    },
+    {
+      "lid": "l000221"
+    },
+    {
+      "lid": "l000222"
+    },
+    {
+      "lid": "l000223"
+    }
+  ],
+  "variants": [
+    {
+      "require": [
+        "planeFirst"
+      ],
+      "unless": [
+        "grouped"
+      ],
+      "set": {
+        "planeFirst": [
+          1
+        ],
+        "alignSteepest": [
+          89
+        ],
+        "alignLevel": [
+          89
+        ],
+        "alignStretch": [
+          4
+        ],
+        "finalPlane": [
+          "$finalPlane",
+          5,
+          "*"
+        ]
+      }
+    }
+  ],
+  "diagnostics": {
+    "neutral": {
+      "decays": {
+        "decayOpening": 0
+      },
+      "mass": {
+        "givenOffLength": 1,
+        "givenOffFlow": 1,
+        "susyProductLength": 1,
+        "susyProductHold": 1,
+        "susyOpening": 0
+      }
+    },
+    "minShift": 0.05,
+    "limit": 3
+  },
+  "faults": {
+    "stub": 0.25,
+    "separation": 0.2,
+    "order": 0.02,
+    "inverseTolerance": 0.001,
+    "boxDegrees": 35,
+    "boxAspect": 0.3,
+    "triangleDegrees": 15,
+    "gapSpread": 0.35
+  },
+  "limits": {
+    "terms": 250000,
+    "solves": 256,
+    "candidates": 4096,
+    "totalIterations": 384000
+  }
+}

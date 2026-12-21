@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "kind": "bindings",
+  "id": "standard",
+  "library": "scientific",
+  "rules": [
+    {
+      "id": "spinor",
+      "input": "path",
+      "match": {
+        "by": "properties",
+        "all": [
+          {
+            "pid": "p002",
+            "equals": "1/2"
+          }
+        ]
+      },
+      "priority": 0,
+      "rid": "r000005"
+    },
+    {
+      "id": "vector",
+      "input": "path",
+      "match": {
+        "by": "properties",
+        "all": [
+          {
+            "pid": "p002",
+            "equals": 1
+          }
+        ]
+      },
+      "priority": 0,
+      "rid": "r000002"
+    },
+    {
+      "id": "envelope",
+      "input": "region",
+      "match": {
+        "by": "default"
+      },
+      "priority": 0,
+      "rid": "r000006"
+    },
+    {
+      "id": "field",
+      "input": "path",
+      "match": {
+        "by": "properties",
+        "all": [
+          {
+            "pid": "p002",
+            "equals": 0
+          },
+          {
+            "pid": "p005",
+            "equals": "field"
+          }
+        ]
+      },
+      "priority": 0,
+      "rid": "r000009"
+    },
+    {
+      "id": "goldstone",
+      "input": "path",
+      "match": {
+        "by": "properties",
+        "all": [
+          {
+            "pid": "p002",
+            "equals": 0
+          },
+          {
+            "pid": "p005",
+            "equals": "goldstone"
+          }
+        ]
+      },
+      "priority": 0,
+      "rid": "r000009"
+    },
+    {
+      "id": "ghost",
+      "input": "path",
+      "match": {
+        "by": "properties",
+        "all": [
+          {
+            "pid": "p002",
+            "equals": 0
+          },
+          {
+            "pid": "p005",
+            "equals": "ghost"
+          }
+        ]
+      },
+      "priority": 0,
+      "rid": "r000010"
+    },
+    {
+      "id": "gluon",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000005"
+      },
+      "priority": 0,
+      "rid": "r000003"
+    },
+    {
+      "id": "self.u000044",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000044"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000044",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000044"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000045",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000045"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000045",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000045"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000046",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000046"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000046",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000046"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000047",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000047"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000047",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000047"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000052",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000052"
+      },
+      "priority": 0,
+      "rid": "r000012"
+    },
+    {
+      "id": "paired.u000052",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000052"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000035"
+    },
+    {
+      "id": "self.u000155",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000155"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000155",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000155"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000202",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000202"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000202",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000202"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000211",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000211"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000211",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000211"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000212",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000212"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000212",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000212"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000213",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000213"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000213",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000213"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000214",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000214"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000214",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000214"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    },
+    {
+      "id": "self.u000215",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000215"
+      },
+      "priority": 0,
+      "rid": "r000001"
+    },
+    {
+      "id": "paired.u000215",
+      "input": "path",
+      "match": {
+        "by": "uid",
+        "uid": "u000215"
+      },
+      "view": "flow",
+      "priority": 0,
+      "rid": "r000008"
+    }
+  ]
+}

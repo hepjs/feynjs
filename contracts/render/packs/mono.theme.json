@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "kind": "theme",
+  "id": "mono",
+  "colors": {
+    "ink": "#000000",
+    "wash": "#FFFFFF",
+    "flow": "#000000"
+  },
+  "lengths": {
+    "pen": 1,
+    "period": 8,
+    "type": 11
+  }
+}

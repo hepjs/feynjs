@@ -13,13 +13,9 @@ e- e+ > Z > mu- mu+
 import { render, run, check, describe, measure, toTikz, registerParticle } from "feynjs";
 ```
 
-With the script tag, `render`, `run`, `explain`, `toTikz` and the particle and theme functions are
-on the global `feynjs`. The other tools, `check`, `describe`, `measure` and `toSource`, which only
-programs use, are left out of `feynjs.min.js` so a page that draws diagrams does not load them. A
-page that wants them loads `dist/feynjs-full.min.js` instead: the same global with those too.
-From npm, `"feynjs"` has everything. TypeScript types ship with the
-package: `RenderOptions`, `Theme`, `ThemeOverrides`, `Particle`, `Description`, `Finding`,
-`Quality`, `TikzOptions`, `Diagram`.
+The browser exposes `window.feynjs`. Use the root ESM import for the additional
+source tools such as `check`, `measure`, `explain` and `describe`. See
+[Contract Studio](../authoring/engines.md#contract-studio) for migration and rollback.
 
 ## Install
 
@@ -38,7 +34,7 @@ package: `RenderOptions`, `Theme`, `ThemeOverrides`, `Particle`, `Description`, 
     ```sh
     git clone https://github.com/hepjs/feynjs.git && cd feynjs
     npm install
-    npm run build      # dist/feynjs.mjs (ES module), dist/feynjs.min.js (script tag), feynjs-full and feynjs-tikz
+    npm run build      # dist/feynjs.mjs (ES module), dist/feynjs.min.js (script tag), feynjs-tikz
     ```
 
 ### From JavaScript
@@ -81,13 +77,10 @@ drawing the same source again costs nothing.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `theme` | | overrides for any [theme setting](../setup/theme.md) |
-| `standalone` | `false` | give the SVG its own colours (black on `background`) for use outside a page |
-| `background` | `"#ffffff"` | the background of a standalone SVG |
-| `panelsPerRow` | `3` | panels in a row |
-| `idPrefix` | `"feyn"` | prefix for the ids inside the SVG, when several diagrams share a page |
-| `levels` | `false` | tag each part with its step in time (`data-level`), to reveal it step by step |
-| `reveal` | | draw the first `reveal` steps as usual and the rest faint and grey |
+| `idPrefix` | `"feyn"` | Use a unique prefix for each SVG on a page. |
+| `model` | `false` | Include JSON metadata and editable positions. |
+| `columns` | panel count | Arrange panels in columns. |
+| `predict` | absent | Pass the predictor from `feynjs/experimental` for GNN or Voronoi. |
 
 ### run
 
@@ -133,7 +126,7 @@ describe(source: string): Description
 ### measure
 
 ```ts
-measure(source: string, theme?: ThemeOverrides): Quality
+measure(source: string): Quality
 ```
 
 `{ crossings, crowdedVertices, crowdedLabels, smallestAngle, stubs, aspect, problems }`. See
@@ -167,44 +160,18 @@ the source it is drawn from, in the [hand-over format](interchange.md);
 
 ## The drawing's parts, by name
 
-Every SVG feynjs draws names its parts, so a program (a page script, a test, or a language model
-reading the SVG) can find any of them and change the source by name:
-
-| In the SVG | What it is |
-|---|---|
-| `<g data-edge="a--b" data-from="a" data-to="b" data-particle="W+">` | a line, named by its ends (`a--b#2` for a second line between the same points), with its particle when it has one |
-| `<g data-vertex="b">` | the mark drawn at a point (a dot, blob, cross, nucleus and so on) |
-| `<metadata class="feynjs-model">` | the whole diagram as JSON, with `render(source, { model: true })` |
-
-The JSON lists every point and every line:
-
-```json
-{ "feynjs": 1, "unit": { "x": 52, "y": 34 },
-  "vertices": [ { "id": "i1", "role": "in", "x": 14.26, "y": -35.75, "at": [0.27, 1.05], "label": "e^-", "particle": "e-" },
-                { "id": "b", "x": 103.99, "y": 0, "at": [2, 0], "shape": "dot" } ],
-  "edges": [ { "id": "a--b", "from": "a", "to": "b", "particle": "gamma", "line": "wave" } ] }
-```
-
-`x` and `y` are where a point is drawn, in the SVG's own units; `at` is the `b at (x, y)` that
-would hold it there. A process (`p p > t tbar`) names the points it makes for you (`pp1`,
-`in1`, ...), and the JSON gives those names too. The [playground](../playground.md) is built on
-this: it says what is under the pointer, and dragging a point writes its `at (x, y)`.
+Each path carries `data-panel`, `data-owner`, `data-call` and `data-part`.
+Use the panel and owner together for selection. With `model: true`, parse
+`metadata.feynjs-model` as JSON. Multi-panel results provide a `panels` array.
+A vertex's `at` pair uses source coordinates. Its `x` and `y` use the SVG frame.
 
 ## Exporting
 
 ### toTikz
 
-```ts
-toTikz(source: string, options?: TikzOptions): string
-```
-
-The diagram as TikZ-Feynman code with every vertex placed where feynjs put it.
-
-| Option | Default | Meaning |
-|---|---|---|
-| `standalone` | `false` | a complete document, ready for `pdflatex` |
-| `unit` | | the length of a propagator, in cm |
-| `theme` | | theme overrides, which change the layout |
+`toTikz(source, {standalone: false})` returns a TikZ picture. The default
+is a complete document. Set `unit` to a positive length in centimetres per
+source unit. All labels and strokes use the resolved geometry of the scene.
 
 ### fromTikz
 
@@ -260,15 +227,8 @@ The registry, for reading. [Particles](../authoring/particles.md) lists every bu
 
 ## Theme
 
-### defaultTheme, themeWith
-
-```ts
-defaultTheme: Theme
-themeWith(overrides?: ThemeOverrides): Theme
-```
-
-The defaults, and the defaults with your overrides merged one level deep. See
-[Theme settings](../setup/theme.md).
+Pass a theme card to `documentView(source, {theme: themes.night})`.
+See [Theme settings](../setup/theme.md).
 
 ## Errors
 
@@ -283,14 +243,6 @@ and `line` holds it.
 
 ## For programs and AI tools
 
-Every SVG feynjs draws names its parts: each line is a `<g data-edge="a--b">`, each point's mark a
-`<g data-vertex="b">`, and with `{ model: true }` `<metadata class="feynjs-model">` holds the whole diagram as JSON. A
-page script, a test or a language model can find any part and change the source by name. See
-[the drawing's parts, by name](#the-drawings-parts-by-name).
-
-Two skills for AI assistants come with the repository:
-[`feynjs`](https://github.com/hepjs/feynjs/tree/main/skills/feynjs), for writing, checking and
-rendering diagrams, and [`feynman-design`](https://github.com/hepjs/feynjs/tree/main/skills/feynman-design),
-for designing them: what to draw, how physicists lay it out, and the physics to check. Copy a
-skill's folder into your assistant's skills folder to use it.
-
+Use `feynjs studio inspect diagram.feyn` for per-panel owners, coordinates,
+layout diagnostics and rendering calls. Keep the original source alongside
+exported pictures. Use the structured layout or job output to verify edits.

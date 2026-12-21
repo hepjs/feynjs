@@ -1,5 +1,29 @@
 // Render ```feynman blocks. document$ fires on first load and after every instant navigation.
 (function () {
+  // Only the editor needs its controls. Resolve paths before instant navigation
+  // changes the base URL, including on sites hosted under a repository prefix.
+  var assets = document.currentScript.src;
+  var workspace;
+  function playground() {
+    var root = document.querySelector("[data-feynjs-playground]");
+    if (workspace && workspace.root === root) return;
+    if (workspace) workspace.abort();
+    workspace = null;
+    if (!root) return;
+    var controller = new AbortController();
+    controller.root = root;
+    workspace = controller;
+    var css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = new URL("../stylesheets/playground.css", assets);
+    root.before(css);
+    controller.signal.addEventListener("abort", function () { css.remove(); });
+    import(new URL("playground.js", assets)).then(function (editor) {
+      if (!controller.signal.aborted) editor.build(root, controller.signal);
+    }).catch(function (error) {
+      if (!controller.signal.aborted) root.textContent = "Could not open the playground. Reload to try again. " + error.message;
+    });
+  }
   // the site's name in the header, its two parts coloured apart (theme.css says how)
   var brandName = function () {
     var part = function (cls, text) {
@@ -20,14 +44,45 @@
     });
   };
 
+  // Page animation and teaching controls are adapters over Scene ownership.
+  // Do not put site-specific DOM groups in the exported SVG or browser core.
+  function annotate() {
+    document.querySelectorAll("div.feynman svg.feynjs:not([data-annotated])").forEach(function(svg) {
+      const meta=svg.querySelector("metadata.feynjs-model");
+      if (!meta) return;
+      const model=JSON.parse(meta.textContent);
+      if (!model.vertices) return;
+      svg.dataset.annotated="";
+      const edges=new Map(model.edges.map(e=>[e.id,e]));
+      const levels=new Map(model.vertices.filter(v=>v.role==="in").map(v=>[v.id,0]));
+      for (const [id,level] of levels) for (const {from,to} of model.edges) {
+        const next=from===id?to:to===id?from:undefined;
+        if (next&&!levels.has(next)) levels.set(next,level+1);
+      }
+      for (const node of svg.querySelectorAll("[data-owner]")) {
+        const owner=node.dataset.owner,e=edges.get(owner);
+        const part=document.createElementNS(svg.namespaceURI,"g");
+        const item=document.createElementNS(svg.namespaceURI,"g");
+        if (e) {
+          item.dataset.edge=e.from+"--"+e.to;
+          item.dataset.from=e.from;item.dataset.to=e.to;
+          if (e.particle) item.dataset.particle=e.particle;
+        } else item.dataset.vertex=owner;
+        part.dataset.level=String(e?Math.max(levels.get(e.from)||0,levels.get(e.to)||0):levels.get(owner)||0);
+        node.replaceWith(part);part.append(item);item.append(node);
+      }
+    });
+  }
   var go = function () {
     brandName();
+    playground();
     // (the home page's tour first, without download buttons; the time-order row with each part
     // tagged by its step, so it can be drawn one step at a time)
     // (the two-engines row keeps its source, to draw it again as it moves between the engines)
     document.querySelectorAll(".feynjs-row--morph div.feynman:not([data-processed]), .feynjs-layouts div.feynman:not([data-processed])").forEach(function (el) { el.dataset.source = el.textContent; });
     feynjs.run({ querySelector: ".feynjs-row--steps div.feynman:not([data-processed])", levels: true, model: true });
     feynjs.run({ querySelector: ".feynjs-row div.feynman:not([data-processed])" });
+    annotate();
     stepByStep();
     twoEngines();
     water();
@@ -35,6 +90,7 @@
     feynjs.run({ querySelector: ".feynjs-tour div.feynman:not([data-processed])", model: true });
     feynjs.run({ querySelector: ".feynjs-layouts div.feynman:not([data-processed])" });
     feynjs.run({ querySelector: "div.feynman:not([data-processed])", download: true, model: true });
+    annotate();
     explain();
     layouts();
   };
@@ -351,6 +407,7 @@
     var meta = svg.querySelector("metadata.feynjs-model");
     if (!meta) return;
     var model = JSON.parse(meta.textContent), vb = svg.viewBox.baseVal;
+    if (!model.vertices?.length) return;
     var points = model.vertices, cx = 0, cy = 0;
     points.forEach(function (w) { cx += w.x / points.length; cy += w.y / points.length; });
     var make = function (tag, attrs) {

@@ -12,12 +12,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { check, describe, explain, measure, render, toTikz } from "../dist/feynjs.mjs";
 
-const USAGE = "usage: feynjs <render|check|describe|explain|measure|tikz> [file] [--unit cm] [--picture]\n       feynjs contract <inspect|render> <model-uid> <example-uid> [catalog.json]\n       feynjs contract models | vertices <model> | <inspect-vertex|render-vertex> <model> <vertex> [incoming-slots]\n       feynjs import [file.tex]\n       feynjs cache [dir]";
+
+const USAGE = "usage: feynjs <render|check|describe|explain|measure|tikz> [file] [--unit cm] [--picture]\n       feynjs contract <inspect|render> <model-uid> <example-uid> [catalog.json]\n       feynjs contract models | vertices <model> | <inspect-vertex|render-vertex> <model> <vertex> [incoming-slots]\n       feynjs studio <pack|inspect|svg|pdf|tikz|picture|scene|layout|job> [file]\n       feynjs import [file.tex]\n       feynjs cache [dir]";
 const args = process.argv.slice(2);
 const command = args[0];
 const flags = readFlags(args.slice(1));
+const { check, describe, explain, measure, render, toTikz } =
+  command === "studio" ? {} : await import("../dist/feynjs.mjs");
 
 const commands = {
   render: (input) => render(input),
@@ -33,14 +35,19 @@ const commands = {
 };
 
 try {
-  if (command === "contract") {
+  if (command === "studio") {
+    const { studio } = await import("./studio.mjs");
+    await studio(args.slice(1));
+  } else if (command === "contract") {
     await contractCommand(args.slice(1));
   } else if (command === "cache") fillCache(flags.file ?? ".");
   else if (command === "import") await importPictures(readFileSync(flags.file ?? 0, "utf8"));
   else if (commands[command]) console.log(commands[command](readInput(flags.file)));
   else { console.error(USAGE); process.exit(2); }
 } catch (error) {
-  console.error(`feynjs: ${error.message}`);
+  if (command === "studio") console.error(JSON.stringify({kind:"error",code:error.code??"INVALID_INPUT",
+    message:error.message,pointer:error.pointer??error.details?.pointer??"",related:error.related??[]}));
+  else console.error(`feynjs: ${error.message}`);
   process.exit(1);
 }
 

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "kind": "theme",
+  "id": "paper",
+  "colors": {
+    "ink": "#152638",
+    "wash": "#DCEAF3",
+    "flow": "#A02D37"
+  },
+  "lengths": {
+    "pen": 1,
+    "period": 8,
+    "type": 11
+  }
+}

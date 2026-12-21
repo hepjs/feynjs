@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1, "kind": "library", "id": "aesthetics",
+  "energy": [
+    { "lid": "l000001", "family": "incoming", "terms": [
+      {"select": {"relation": "chain", "all": ["intoHub"]}, "measure": "sine", "slots": ["start", "pivot", "end"], "weight": ["$rail"], "target": [0], "loss": "square"},
+      {"select": {"relation": "branchPair", "all": ["hub"]}, "measure": "reflection", "slots": ["left", "right", "axis"], "weight": ["$mirror", 10, "*"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000002", "family": "decays", "terms": [
+      {"select": {"relation": "pair", "all": ["conjugate"]}, "measure": "angle", "slots": ["a", "root", "b"], "weight": ["$pairTogether"], "target": ["$pairOpening"], "loss": "square"},
+      {"select": {"relation": "pair", "all": ["conjugate"]}, "measure": "bearing", "slots": ["root", "middle"], "weight": ["$pairTogether"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000003", "family": "incoming", "terms": [
+      {"select": {"relation": "edge", "all": ["atRest"]}, "measure": "sine", "slots": ["a", "b"], "weight": ["$restLevel"], "target": [0], "loss": "square"},
+      {"select": {"relation": "edge", "all": ["field"]}, "measure": "sine", "slots": ["root", "end"], "weight": ["$restLevel"], "target": [-1], "loss": "linear"}
+    ] },
+    { "lid": "l000004", "family": "decays", "terms": [
+      {"select": {"relation": "fork", "all": ["comparable"]}, "measure": "lengthDiff", "slots": ["root", "left", "right"], "weight": ["@twins", "$mirror", 10, "*", "$equalProducts", "choose"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000005", "family": "decays", "terms": [
+      {"select": {"relation": "fork", "all": ["forward"]}, "measure": "sine", "slots": ["root", "middle", "axis"], "weight": ["$forwardFork"], "target": [0], "loss": "square"},
+      {"select": {"relation": "fork", "all": ["matching"]}, "measure": "reflection", "slots": ["left", "right", "axis"], "weight": ["$mirror"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000006", "family": "spacing", "terms": [
+      {"select": {"relation": "edge", "all": ["elastic"], "none": ["cap"]}, "measure": "distance", "slots": ["a", "b"], "weight": ["$length", "@flexibleLeg", "$legGive", 1, "choose", "*", "@cascadeProduct", "$susyProductHold", 1, "choose", "*"], "target": ["@leg", "$legLength", "@intoLoop", "$loopLeg", 1, "choose", "*", "@givenOff", "$givenOffLength", 1, "choose", "*", "$lineLength", "@cascadeProduct", "$susyProductLength", 1, "choose", "*", "choose", "@stretch", "*", "@split", 0.5, 1, "choose", "*", "@shower", 1.35, "$stageShrink", "@depth", "@heavyInternal", 0.75, 1, "choose", "*", "pow", "@leg", "$smallestLegStage", 0, "choose", "max", "choose", "*", "@intoHub", "$blobBeamLength", 1, "choose", "*", "@between", 0.5, "@intoRun", 0.7, 1, "choose", "choose", "*", "@rim", "+"], "loss": "square"},
+      {"select": {"relation": "edge", "all": ["elastic", "cap"]}, "measure": "distance", "slots": ["a", "b"], "weight": ["$length", "@flexibleLeg", "$legGive", 1, "choose", "*", "@cascadeProduct", "$susyProductHold", 1, "choose", "*"], "target": ["@leg", "$legLength", "@intoLoop", "$loopLeg", 1, "choose", "*", "@givenOff", "$givenOffLength", 1, "choose", "*", "$lineLength", "@cascadeProduct", "$susyProductLength", 1, "choose", "*", "choose", "@stretch", "*", "@split", 0.5, 1, "choose", "*", "@shower", 1.35, "$stageShrink", "@depth", "@heavyInternal", 0.75, 1, "choose", "*", "pow", "@leg", "$smallestLegStage", 0, "choose", "max", "choose", "*", "@intoHub", "$blobBeamLength", 1, "choose", "*", "@between", 0.5, "@intoRun", 0.7, 1, "choose", "choose", "*", "@rim", "+"], "loss": "floor"}
+    ] },
+    { "lid": "l000007", "family": "spacing", "terms": [
+      {"select": {"relation": "neighbours", "all": ["radial"]}, "measure": "angleGap", "slots": ["left", "root", "right"], "weight": ["$evenAngles", "@passing", "$passThroughEvenness", 1, "choose", "*"], "target": ["@idealGap"], "loss": "square"}
+    ] },
+    { "lid": "l000008", "family": "time", "terms": [
+      {"select": {"relation": "edge", "all": ["timed"]}, "measure": "cosine", "slots": ["late", "early"], "weight": ["$timeFlow", "@heavyInternal", "$heavyFlow", 1, "@heavyAhead", "max", "$depthEase", "pow", "/", "@virtual", "$offShellFlow", "@emitted", "$emittedFlow", "@givenOff", "$givenOffFlow", "@intoHub", "$blobBeamFlow", 1, "choose", "choose", "choose", "choose", "choose", "*", "@deeper", "$deeperFlow", 1, "choose", "*"], "target": [-1], "loss": "linear"}
+    ] },
+    { "lid": "l000009", "family": "time", "terms": [
+      {"select": {"relation": "edge", "all": ["ordered"]}, "measure": "cosine", "slots": ["early", "late"], "weight": ["$timeOrder"], "target": ["@shower", "@products", 1, "-", 15, "deg", "*", 60, "min", 12, "+", "@wide", "$wideLean", "@light", "$lightFermionLean", "@givenOff", 88, "$maxLean", "choose", "choose", "choose", "choose", "cosDeg"], "loss": "floor"}
+    ] },
+    { "lid": "l000010", "family": "spacing", "terms": [
+      {"select": {"relation": "obstaclePair", "all": ["independent"]}, "measure": "clearance", "slots": ["a", "b"], "weight": ["$clearance"], "target": ["$margin"], "loss": "floor"},
+      {"select": {"relation": "neighbours", "all": ["incident"]}, "measure": "angleGap", "slots": ["left", "root", "right"], "weight": ["$clearance", 4, "*"], "target": ["$minAngle", "@wideCount", 0.3, "*", 1, "+", "*", "@cascade", "$susyOpening", "@openingScale", "$decayOpening", "*", "choose", "max"], "loss": "floor"}
+    ] },
+    { "lid": "l000011", "family": "incoming", "terms": [
+      {"select": {"relation": "spine", "all": ["exchange"]}, "measure": "cosine", "slots": ["a", "b"], "weight": ["$uprightExchange", "@fan", 30, 1, "choose", "*"], "target": ["@lean"], "loss": "square"}
+    ] },
+    { "lid": "l000012", "family": "incoming", "terms": [
+      {"select": {"relation": "scatter", "all": ["beam"]}, "measure": "sine", "slots": ["from", "to", "normal"], "weight": ["$beamsScatter"], "target": ["$scatterAngle", "sinDeg"], "loss": "floor"}
+    ] },
+    { "lid": "l000013", "family": "incoming", "terms": [
+      {"select": {"relation": "spine", "all": ["fan"]}, "measure": "directionError", "slots": ["root", "end", "ray"], "weight": ["$uprightExchange", 250, "*"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000014", "family": "decays", "terms": [
+      {"select": {"relation": "fork", "all": ["shower"]}, "measure": "directionError", "slots": ["root", "end", "ray"], "weight": ["$forwardFork", "@outer", 40, 12, "choose", "*"], "target": [0], "loss": "square"},
+      {"select": {"relation": "fork", "all": ["shower"]}, "measure": "lengthDiff", "slots": ["root", "left", "right"], "weight": ["$length", 4, "*"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000015", "family": "decays", "terms": [
+      {"select": {"relation": "branchPair", "all": ["mirrored"]}, "measure": "reflection", "slots": ["left", "right", "axis"], "weight": ["$mirror", "@strong", 10, 1, "choose", "*"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000016", "family": "incoming", "terms": [
+      {"select": {"relation": "pair", "all": ["incoming"]}, "measure": "deltaX", "slots": ["a", "b"], "weight": ["$beams"], "target": [0], "loss": "square"},
+      {"select": {"relation": "pair", "all": ["incoming"]}, "measure": "reflection", "slots": ["a", "b", "axis"], "weight": ["$beams", "@scattered", 0, "$beamsMirror", "choose", "+"], "target": [0], "loss": "square"},
+      {"select": {"relation": "edge", "all": ["beamLevel"]}, "measure": "sine", "slots": ["a", "b"], "weight": ["$restLevel"], "target": [0], "loss": "square"},
+      {"select": {"relation": "edge", "all": ["reversedBeam"]}, "measure": "deltaX", "slots": ["early", "late"], "weight": ["$clearance"], "target": [0], "loss": "floor"}
+    ] },
+    { "lid": "l000017", "family": "decays", "terms": [
+      {"select": {"relation": "pair", "all": ["siblings"]}, "measure": "cosine", "slots": ["a", "b"], "weight": ["$finalPlane"], "target": [0], "loss": "square"},
+      {"select": {"relation": "pair", "all": ["outgoing"]}, "measure": "deltaX", "slots": ["a", "b"], "weight": ["$finalPlane", "@population", "/"], "target": [0], "loss": "square"},
+      {"select": {"relation": "pair", "all": ["outgoing"]}, "measure": "distance", "slots": ["a", "b"], "weight": ["$clearance"], "target": [0.6, "$lineLength", "*"], "loss": "floor"}
+    ] },
+    { "lid": "l000018", "family": "mass", "terms": [
+      {"select": {"relation": "fork", "all": ["ranked"], "none": ["rail"]}, "measure": {"samples": [{"id": "inward", "measure": "sine", "slots": ["root", "inner"]}, {"id": "outward", "measure": "sine", "slots": ["root", "outer"]}, {"id": "offset", "measure": "deltaY", "slots": ["middle", "root"]}], "combine": ["@inward", "@outward", "-", "@offset", 0.4, "lu", "/", -1, "max", 1, "min", "*", "@lone", -1, 1, "choose", "*"]}, "slots": ["root", "inner", "outer", "middle"], "weight": ["$lightOutside"], "target": [0], "loss": "ceiling", "active": ["root", "inner", "outer"]}
+    ] },
+    { "lid": "l000019", "family": "mass", "terms": [
+      {"select": {"relation": "chain", "all": ["carrier"]}, "measure": "turn", "slots": ["start", "pivot", "end"], "weight": ["$heavyCarriesOn"], "target": ["$heavyTurn", "$settle", "@toward", -1, "*", "@incomingDeg", "*", 0, "max", "*", "@remaining", "/", "max", "@toward", "*"], "loss": "square"}
+    ] },
+    { "lid": "l000020", "family": "mass", "terms": [
+      {"select": {"relation": "fork", "all": ["emitted"]}, "measure": "turn", "slots": ["parent", "root", "leaf"], "weight": ["$givenOffSide"], "target": ["$givenOffTurn", "@outside", "*"], "loss": "square", "active": ["root", "leaf"]}
+    ] },
+    { "lid": "l000021", "family": "decays", "terms": [
+      {"select": {"relation": "edgePair", "all": ["divergent"]}, "measure": "closing", "slots": ["a", "b"], "weight": ["$noConverging", "$convergeReach", "@startGap", "abs", "-", 0.3, "lu", "/", 0, "max", 1, "min", "*"], "target": ["@sameBranch", 0, "$convergeLeeway", "@maxDepth", "*", "tanDeg", "@overlap", "*", "choose"], "loss": "ceiling"}
+    ] },
+    { "lid": "l000022", "family": "hadrons", "terms": [
+      {"select": {"relation": "group", "all": ["column"]}, "measure": "deltaX", "slots": ["a", "b"], "weight": ["$hadron"], "target": [0], "loss": "square"},
+      {"select": {"relation": "group", "all": ["adjacent"]}, "measure": "parallelGap", "slots": ["a", "b", "normal"], "weight": ["$hadron"], "target": ["$hadronSpacing"], "loss": "square"},
+      {"select": {"relation": "group", "all": ["separate"]}, "measure": "clearance", "slots": ["a", "b"], "weight": ["$clearance"], "target": ["$mesonGap", "$margin", "+"], "loss": "floor"},
+      {"select": {"relation": "chain", "all": ["rail"]}, "measure": "sine", "slots": ["start", "end"], "weight": ["$rail"], "target": [0], "loss": "square"}
+    ] },
+    { "lid": "l000023", "family": "hadrons", "terms": [
+      {"select": {"relation": "pair", "all": ["nested"]}, "measure": "radiusError", "slots": ["centre", "member"], "weight": ["$hadron"], "target": ["@radius"], "loss": "square"},
+      {"select": {"relation": "pair", "all": ["nested"]}, "measure": "centroidOffset", "slots": ["centre", "pair"], "weight": ["$hadron"], "target": [0], "loss": "square"},
+      {"select": {"relation": "pair", "all": ["nested"]}, "measure": "parallelGap", "slots": ["inside", "outside", "normal"], "weight": ["$hadron"], "target": ["$hadronSpacing", 0.9, "*"], "loss": "floor"},
+      {"select": {"relation": "pair", "all": ["nested"]}, "measure": "deltaX", "slots": ["from", "centre"], "weight": ["$hadron"], "target": ["$margin"], "loss": "floor"}
+    ] },
+    { "lid": "l000024", "family": "loops", "terms": [
+      {"select": {"relation": "cycle", "all": ["arc"]}, "measure": "tangentError", "slots": ["run", "path"], "weight": ["$loop"], "target": [0], "loss": "square"},
+      {"select": {"relation": "cycle", "all": ["arc"]}, "measure": "radiusError", "slots": ["centre", "member"], "weight": ["$loop", 20, "*"], "target": ["@radius"], "loss": "square"},
+      {"select": {"relation": "cycle", "all": ["polygon"]}, "measure": "angle", "slots": ["left", "root", "right"], "weight": ["$loop", "@box", 3, 1, "choose", "*"], "target": ["@corner"], "loss": "square"},
+      {"select": {"relation": "cycle", "all": ["polygon"]}, "measure": "directionError", "slots": ["a", "b", "ray"], "weight": ["$loopUpright", "@box", 3, 1, "choose", "*"], "target": [0], "loss": "square"},
+      {"select": {"relation": "obstaclePair", "all": ["apex"]}, "measure": "clearance", "slots": ["a", "b"], "weight": ["$clearance"], "target": ["$margin"], "loss": "floor"}
+    ] },
+    { "lid": "l000025", "family": "incoming", "terms": [
+      {"select": {"relation": "scatter", "all": ["target"]}, "measure": "cosine", "slots": ["before", "vertex", "vertex", "target"], "weight": [2000], "target": [15, "sinDeg"], "loss": "floor"},
+      {"select": {"relation": "scatter", "all": ["target"]}, "measure": "cosine", "slots": ["vertex", "after", "vertex", "target"], "weight": [2000], "target": [-15, "sinDeg"], "loss": "ceiling"},
+      {"select": {"relation": "scatter", "all": ["target"]}, "measure": "cosineSum", "slots": ["before", "vertex", "after", "target"], "weight": [2000], "target": [0.1], "loss": "absoluteCeiling"}
+    ] },
+    { "lid": "l000026", "family": "order", "terms": [
+      {"select": {"relation": "pair", "all": ["preferred"]}, "measure": "deltaY", "slots": ["a", "b"], "weight": [0.005], "target": [0.2], "loss": "saturate"}
+    ] },
+    { "lid": "l000027", "family": "order", "terms": [
+      {"select": {"relation": "pair", "all": ["listed"]}, "measure": "deltaY", "slots": ["a", "b"], "weight": [40], "target": [0.15, "$lineLength", "*"], "loss": "floor"}
+    ] }
+  ],
+  "hard": [
+    {"lid": "l000101", "select": {"relation": "vertex", "all": ["fixed"]}, "constraint": {"op": "pin"}},
+    {"lid": "l000102", "select": {"relation": "edge", "all": ["produced"], "none": ["hub", "grouped"]}, "constraint": {"op": "tie", "axis": "y", "start": "mean"}},
+    {"lid": "l000103", "select": {"relation": "cycle", "all": ["singleExit"], "none": ["grouped"]}, "constraint": {"op": "tie", "axis": "y", "start": "mean"}},
+    {"lid": "l000104", "select": {"relation": "spine", "all": ["soleProduct"], "none": ["grouped"]}, "constraint": {"op": "tie", "axis": "y", "start": "mean"}},
+    {"lid": "l000105", "select": {"relation": "spine", "all": ["heavy"], "none": ["loop", "grouped"]}, "constraint": {"op": "tie", "axis": "x", "start": "mean"}},
+    {"lid": "l000106", "select": {"relation": "cycle", "all": ["fedTriangle"], "none": ["grouped"]}, "constraint": {"op": "tie", "axis": "x", "start": "mean"}},
+    {"lid": "l000107", "select": {"relation": "chain", "all": ["railLevel"], "none": ["annihilation", "arc"]}, "constraint": {"op": "tie", "axis": "y", "start": "mean"}},
+    {"lid": "l000108", "select": {"relation": "group", "all": ["incoming"], "none": ["twoCap"]}, "constraint": {"op": "tie", "axis": "x", "start": "min"}},
+    {"lid": "l000109", "select": {"relation": "group", "all": ["outgoing"], "none": ["twoCap"]}, "constraint": {"op": "tie", "axis": "x", "start": "max"}}
+  ],
+  "operations": [
+    {"lid": "l000201", "select": {"relation": "graph"}, "accept": [], "action": {"op": "seed", "method": "row", "untangle": false}},
+    {"lid": "l000202", "select": {"relation": "graph"}, "accept": [], "action": {"op": "seed", "method": "layered", "untangle": true}},
+    {"lid": "l000203", "select": {"relation": "graph"}, "accept": [], "action": {"op": "solve", "scope": "all", "omit": []}},
+    {"lid": "l000204", "select": {"relation": "graph"}, "accept": [{"metric": "faults", "test": "decrease"}], "action": {"op": "restart", "maxVertices": 40, "lifts": [0.15, -0.15], "threshold": 0}},
+    {"lid": "l000205", "select": {"relation": "layer"}, "accept": [], "action": {"op": "solve", "scope": "prefix", "omit": ["l000026"]}},
+    {"lid": "l000206", "select": {"relation": "cycle", "all": ["polygon"]}, "accept": [], "action": {"op": "regularize", "sides": 4, "thresholdDeg": 10}},
+    {"lid": "l000207", "select": {"relation": "branchPair", "all": ["listed"]}, "accept": [{"metric": "inversions", "test": "decrease"}], "action": {"op": "flip", "axis": "bisector", "carry": "reflect", "goal": "inversions", "refine": {"add": ["l000027"], "omit": ["l000018"]}, "slope": 0, "deadBand": 0}},
+    {"lid": "l000208", "select": {"relation": "fork", "all": ["massiveParent", "internalParent", "binary", "externalLeaf", "internalCarrier", "distinct"], "none": ["grouped", "loop", "heavyParent", "heavyLeaf", "heavyCarrier", "realToVirtual"], "where": [{"slot": "parent", "test": {"tag": "fermion", "present": true}}, {"slot": "leaf", "test": {"tag": "fermion", "present": true}}, {"slot": "carrier", "test": {"tag": "fermion", "present": false}}]}, "accept": [{"metric": "inside", "test": "decrease"}], "action": {"op": "flip", "axis": "incoming", "carry": "translate", "goal": "inside", "refine": {"add": [], "omit": []}, "slope": 0.15, "deadBand": 0.25}},
+    {"lid": "l000209", "select": {"relation": "branchPair", "all": ["complete"]}, "accept": [{"metric": "crossings", "test": "nonIncrease"}, {"metric": "inversions", "test": "nonIncrease"}], "action": {"op": "mirror", "candidates": ["average", "upper", "lower"], "gap": ["$lineLength"]}},
+    {"lid": "l000210", "select": {"relation": "pair", "all": ["nested"]}, "accept": [], "action": {"op": "squarePair"}},
+    {"lid": "l000211", "select": {"relation": "layer", "all": ["outgoing"]}, "accept": [], "action": {"op": "alignEnds", "mode": "tree", "maxStretch": ["$alignStretch"], "steepest": ["$alignSteepest"], "level": ["$alignLevel"], "gap": ["$alignGap"]}},
+    {"lid": "l000212", "select": {"relation": "layer", "all": ["outgoing"]}, "accept": [], "action": {"op": "alignEnds", "mode": "stretch", "maxStretch": ["$alignStretch"], "steepest": ["$alignSteepest"], "level": ["$alignLevel"], "gap": ["$alignGap"]}},
+    {"lid": "l000213", "select": {"relation": "layer", "all": ["listed"]}, "accept": [], "action": {"op": "permute", "side": "outgoing", "replay": false}},
+    {"lid": "l000214", "select": {"relation": "pair", "all": ["incoming"]}, "accept": [{"metric": "crossings", "test": "decrease"}], "action": {"op": "permute", "side": "incoming", "replay": true}},
+    {"lid": "l000215", "select": {"relation": "edge", "all": ["excluded"]}, "accept": [], "action": {"op": "route", "mode": "hidden"}},
+    {"lid": "l000216", "select": {"relation": "graph"}, "accept": [], "action": {"op": "snap", "grid": "direction"}},
+    {"lid": "l000217", "select": {"relation": "edge", "all": ["object"]}, "accept": [], "action": {"op": "extend", "factor": 1.6}},
+    {"lid": "l000218", "select": {"relation": "graph"}, "accept": [], "action": {"op": "orient"}},
+    {"lid": "l000219", "select": {"relation": "graph"}, "accept": [], "action": {"op": "snap", "grid": "engineering"}},
+    {"lid": "l000220", "select": {"relation": "pair", "all": ["nested"]}, "accept": [], "action": {"op": "route", "mode": "circumcircle"}},
+    {"lid": "l000221", "select": {"relation": "cycle", "all": ["arc"]}, "accept": [], "action": {"op": "route", "mode": "semicircle"}},
+    {"lid": "l000222", "select": {"relation": "edge", "all": ["parallel"]}, "accept": [], "action": {"op": "route", "mode": "parallel"}},
+    {"lid": "l000223", "select": {"relation": "edge", "all": ["self"]}, "accept": [], "action": {"op": "route", "mode": "self"}}
+  ]
+}

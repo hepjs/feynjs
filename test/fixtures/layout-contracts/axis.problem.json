@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1, "kind": "problem", "id": "axis", "profile": "classic",
+  "panel": "figure", "unit": "pt", "pitch": 80,
+  "vertices": [
+    { "id": "left", "role": "in", "fixed": { "x": 10, "y": 10 } },
+    { "id": "right", "role": "out", "fixed": { "x": 90, "y": 10 } }
+  ],
+  "edges": [{ "id": "axis", "from": "left", "to": "right", "participation": "visible" }],
+  "groups": [], "options": {}
+}

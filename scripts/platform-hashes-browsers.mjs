@@ -24,10 +24,15 @@ async function hashInBrowser(name, browserType) {
   try {
     const page = await browser.newPage();
     await page.addScriptTag({ path: "dist/feynjs.min.js" });
-    const drawings = await page.evaluate((all) => all.map((source) => {
-      try { return globalThis.feynjs.render(source); } catch (error) { return `error: ${error.message}`; }
-    }), sources);
-    const hashes = Object.fromEntries(files.map((file, i) => [file, hashOfSvg(drawings[i])]));
+    // Outlined text can make a complete corpus too large for a single
+    // automation message. Preserve source order and hash every SVG.
+    const hashes = {};
+    const batch = 12;
+    for (let i = 0; i < sources.length; i += batch) {
+      const drawings = await page.evaluate(all => all.map(source =>
+        globalThis.feynjs.render(source)), sources.slice(i, i + batch));
+      drawings.forEach((svg, j) => { hashes[files[i+j]] = hashOfSvg(svg); });
+    }
     return hashRecord(`${name} ${browser.version()}`, `${process.platform}-${process.arch}`, hashes);
   } finally {
     await browser.close();

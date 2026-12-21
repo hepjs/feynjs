@@ -1,0 +1,1164 @@
+{
+  "schemaVersion": 1,
+  "id": "urn:feynjs:layout:1",
+  "operators": "1.0.0",
+  "coordinates": {
+    "external": "pt",
+    "y": "up",
+    "internal": "lu",
+    "internalY": "down",
+    "lu": "pt / pitch",
+    "angles": "deg",
+    "angularResidual": "rad",
+    "range": "[-pi,pi)"
+  },
+  "relations": {
+    "graph": {
+      "slots": {
+        "vertices": "set"
+      },
+      "features": [
+        "empty",
+        "grouped",
+        "pinned"
+      ],
+      "facts": {}
+    },
+    "vertex": {
+      "slots": {
+        "vertex": "point"
+      },
+      "features": [
+        "fixed",
+        "incoming",
+        "outgoing",
+        "internal"
+      ],
+      "facts": {}
+    },
+    "layer": {
+      "slots": {
+        "members": "set"
+      },
+      "features": [
+        "incoming",
+        "outgoing",
+        "listed"
+      ],
+      "facts": {}
+    },
+    "edge": {
+      "slots": {
+        "a": "point",
+        "b": "point",
+        "early": "point",
+        "late": "point",
+        "root": "point",
+        "end": "point"
+      },
+      "features": [
+        "atRest",
+        "field",
+        "elastic",
+        "cap",
+        "timed",
+        "ordered",
+        "beamLevel",
+        "reversedBeam",
+        "produced",
+        "hub",
+        "grouped",
+        "excluded",
+        "guide",
+        "parallel",
+        "self",
+        "object"
+      ],
+      "facts": {
+        "leg": "bool",
+        "flexibleLeg": "bool",
+        "cascadeProduct": "bool",
+        "intoLoop": "bool",
+        "givenOff": "bool",
+        "split": "bool",
+        "shower": "bool",
+        "heavyInternal": "bool",
+        "beamHub": "bool",
+        "wideDecay": "bool",
+        "fermionDecay": "bool",
+        "freeLeg": "bool",
+        "intoHub": "bool",
+        "between": "bool",
+        "intoRun": "bool",
+        "virtual": "bool",
+        "intermediate": "bool",
+        "emitted": "bool",
+        "deeper": "bool",
+        "wide": "bool",
+        "light": "bool",
+        "stretch": "scalar",
+        "depth": "scalar",
+        "heavyAhead": "scalar",
+        "products": "scalar",
+        "rim": "lu"
+      }
+    },
+    "fork": {
+      "slots": {
+        "parent": "point",
+        "root": "point",
+        "left": "point",
+        "right": "point",
+        "leaf": "point",
+        "carrier": "point",
+        "middle": "point",
+        "end": "point",
+        "inner": "point",
+        "outer": "point",
+        "origin": "point",
+        "axis": "ray",
+        "ray": "ray"
+      },
+      "features": [
+        "comparable",
+        "forward",
+        "matching",
+        "shower",
+        "ranked",
+        "rail",
+        "emitted",
+        "massiveParent",
+        "internalParent",
+        "binary",
+        "externalLeaf",
+        "internalCarrier",
+        "distinct",
+        "grouped",
+        "loop",
+        "heavyParent",
+        "heavyLeaf",
+        "heavyCarrier",
+        "realToVirtual"
+      ],
+      "facts": {
+        "twins": "bool",
+        "outer": "bool",
+        "lone": "bool",
+        "resonance": "bool",
+        "outside": "scalar"
+      }
+    },
+    "branchPair": {
+      "slots": {
+        "left": "point",
+        "right": "point",
+        "axis": "axis"
+      },
+      "features": [
+        "hub",
+        "mirrored",
+        "listed",
+        "complete"
+      ],
+      "facts": {
+        "strong": "bool"
+      }
+    },
+    "edgePair": {
+      "slots": {
+        "a": "segment",
+        "b": "segment"
+      },
+      "features": [
+        "divergent"
+      ],
+      "facts": {
+        "sameBranch": "bool",
+        "startGap": "lu",
+        "overlap": "lu",
+        "maxDepth": "scalar"
+      }
+    },
+    "geometry": {
+      "slots": {
+        "a": "point",
+        "b": "point",
+        "c": "point",
+        "d": "point",
+        "e": "point",
+        "f": "point",
+        "members": "set",
+        "others": "set",
+        "extra": "set"
+      },
+      "features": [
+        "continuation",
+        "deflection",
+        "spread",
+        "bundle",
+        "shower",
+        "cone",
+        "mirror",
+        "horizontal",
+        "axial",
+        "flexible",
+        "planar",
+        "terminal",
+        "arcAxis",
+        "arcLine",
+        "apex",
+        "polygon",
+        "rightAngles",
+        "semicircle",
+        "column",
+        "pitch",
+        "orderedGap",
+        "centred",
+        "envelope",
+        "envelopes",
+        "capGap",
+        "railSpan",
+        "away",
+        "leftArc",
+        "outerArc",
+        "behind",
+        "combined",
+        "separation",
+        "detached"
+      ],
+      "facts": {
+        "factor": "scalar",
+        "position": "scalar",
+        "count": "scalar",
+        "reach": "lu",
+        "outer": "bool"
+      }
+    },
+    "fan": {
+      "slots": {
+        "root": "point",
+        "rays": "set",
+        "cluster": "set"
+      },
+      "features": [
+        "radial",
+        "incident"
+      ],
+      "facts": {
+        "passing": "bool",
+        "idealGap": "deg",
+        "wideCount": "scalar"
+      }
+    },
+    "neighbours": {
+      "slots": {
+        "left": "point",
+        "root": "point",
+        "right": "point"
+      },
+      "features": [
+        "radial",
+        "incident",
+        "opening"
+      ],
+      "facts": {
+        "passing": "bool",
+        "cascade": "bool",
+        "idealGap": "deg",
+        "wideCount": "scalar",
+        "openingScale": "scalar"
+      }
+    },
+    "obstaclePair": {
+      "slots": {
+        "a": "obstacle",
+        "b": "obstacle"
+      },
+      "features": [
+        "independent",
+        "apex",
+        "segments",
+        "labelA",
+        "labelB"
+      ],
+      "facts": {}
+    },
+    "chain": {
+      "slots": {
+        "start": "point",
+        "pivot": "point",
+        "end": "point"
+      },
+      "features": [
+        "intoHub",
+        "carrier",
+        "rail",
+        "railLevel",
+        "annihilation",
+        "arc"
+      ],
+      "facts": {
+        "toward": "scalar",
+        "incomingDeg": "deg",
+        "remaining": "scalar"
+      }
+    },
+    "spine": {
+      "slots": {
+        "a": "point",
+        "b": "point",
+        "root": "point",
+        "end": "point",
+        "ray": "ray"
+      },
+      "features": [
+        "exchange",
+        "fan",
+        "soleProduct",
+        "heavy",
+        "loop",
+        "grouped"
+      ],
+      "facts": {
+        "fan": "bool",
+        "lean": "scalar"
+      }
+    },
+    "cycle": {
+      "slots": {
+        "a": "point",
+        "b": "point",
+        "left": "point",
+        "root": "point",
+        "right": "point",
+        "centre": "point",
+        "member": "point",
+        "ray": "ray",
+        "run": "path",
+        "path": "path"
+      },
+      "features": [
+        "arc",
+        "polygon",
+        "singleExit",
+        "fedTriangle",
+        "grouped"
+      ],
+      "facts": {
+        "box": "bool",
+        "radius": "lu",
+        "corner": "deg"
+      }
+    },
+    "group": {
+      "slots": {
+        "a": "point",
+        "b": "point",
+        "normal": "ray",
+        "members": "set"
+      },
+      "features": [
+        "column",
+        "adjacent",
+        "separate",
+        "incoming",
+        "outgoing",
+        "twoCap"
+      ],
+      "facts": {}
+    },
+    "pair": {
+      "slots": {
+        "a": "point",
+        "b": "point",
+        "root": "point",
+        "middle": "point",
+        "centre": "point",
+        "member": "point",
+        "from": "point",
+        "inside": "point",
+        "outside": "point",
+        "axis": "axis",
+        "normal": "ray",
+        "pair": "set"
+      },
+      "features": [
+        "conjugate",
+        "incoming",
+        "siblings",
+        "outgoing",
+        "nested",
+        "curved",
+        "exchange",
+        "preferred",
+        "listed",
+        "commonDecay"
+      ],
+      "facts": {
+        "scattered": "bool",
+        "population": "scalar",
+        "radius": "lu"
+      }
+    },
+    "scatter": {
+      "slots": {
+        "from": "point",
+        "to": "point",
+        "before": "point",
+        "vertex": "point",
+        "after": "point",
+        "target": "point",
+        "normal": "ray"
+      },
+      "features": [
+        "beam",
+        "target"
+      ],
+      "facts": {}
+    }
+  },
+  "tags": {
+    "vertex": [
+      "hub",
+      "field",
+      "target",
+      "nucleus"
+    ],
+    "edge": [
+      "fermion",
+      "boson",
+      "massive",
+      "light",
+      "heavy",
+      "virtual",
+      "object",
+      "conjugate",
+      "particle",
+      "antiparticle",
+      "wide",
+      "radiation",
+      "dashed",
+      "bridge",
+      "coil"
+    ],
+    "group": [
+      "cap",
+      "ellipse"
+    ]
+  },
+  "parameters": {
+    "maxLean": "deg",
+    "wideLean": "deg",
+    "lightFermionLean": "deg",
+    "alignSteepest": "deg",
+    "alignLevel": "deg",
+    "minAngle": "deg",
+    "scatterAngle": "deg",
+    "heavyTurn": "deg",
+    "givenOffTurn": "deg",
+    "susyOpening": "deg",
+    "convergeLeeway": "deg",
+    "pairOpening": "deg",
+    "decayOpening": "deg",
+    "lineLength": "lu",
+    "legLength": "lu",
+    "alignGap": "lu",
+    "margin": "lu",
+    "vertexPad": "lu",
+    "hadronSpacing": "lu",
+    "mesonGap": "lu",
+    "convergeReach": "lu",
+    "planeFirst": "bool",
+    "alignFinalStates": "bool",
+    "length": "scalar",
+    "legGive": "scalar",
+    "alignStretch": "scalar",
+    "evenAngles": "scalar",
+    "timeFlow": "scalar",
+    "timeOrder": "scalar",
+    "clearance": "scalar",
+    "uprightExchange": "scalar",
+    "beamsScatter": "scalar",
+    "mirror": "scalar",
+    "passThroughEvenness": "scalar",
+    "beams": "scalar",
+    "finalPlane": "scalar",
+    "stageShrink": "scalar",
+    "smallestLegStage": "scalar",
+    "lightOutside": "scalar",
+    "heavyCarriesOn": "scalar",
+    "givenOffLength": "scalar",
+    "givenOffSide": "scalar",
+    "offShellFlow": "scalar",
+    "emittedFlow": "scalar",
+    "givenOffFlow": "scalar",
+    "beamsMirror": "scalar",
+    "susyProductLength": "scalar",
+    "susyProductHold": "scalar",
+    "restLevel": "scalar",
+    "equalProducts": "scalar",
+    "deeperFlow": "scalar",
+    "forwardFork": "scalar",
+    "heavyFlow": "scalar",
+    "depthEase": "scalar",
+    "noConverging": "scalar",
+    "hadron": "scalar",
+    "rail": "scalar",
+    "blobBeamLength": "scalar",
+    "blobBeamFlow": "scalar",
+    "settle": "scalar",
+    "loop": "scalar",
+    "loopLeg": "scalar",
+    "loopUpright": "scalar",
+    "pairTogether": "scalar"
+  },
+  "measurements": {
+    "distance": {
+      "inputs": [
+        [
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "deltaX": {
+      "inputs": [
+        [
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "deltaY": {
+      "inputs": [
+        [
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "alignment": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "deflection": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "deg"
+    },
+    "reflectedTurn": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "orientedBearing": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "deg"
+    },
+    "fanSine": {
+      "inputs": [
+        [
+          "point",
+          "set"
+        ],
+        [
+          "point",
+          "set",
+          "point"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "orderedAngles": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "set"
+        ]
+      ],
+      "output": "deg"
+    },
+    "lengthSpread": {
+      "inputs": [
+        [
+          "point",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "angularPitch": {
+      "inputs": [
+        [
+          "point",
+          "set"
+        ]
+      ],
+      "output": "deg"
+    },
+    "meanBearing": {
+      "inputs": [
+        [
+          "point",
+          "set"
+        ]
+      ],
+      "output": "deg"
+    },
+    "polygonAngle": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "deg"
+    },
+    "axisError": {
+      "inputs": [
+        [
+          "set"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "nearestVertical": {
+      "inputs": [
+        [
+          "set"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "arcError": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "apexGap": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "set",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "spacingError": {
+      "inputs": [
+        [
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "orderedGap": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "meanGap": {
+      "inputs": [
+        [
+          "point",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "envelopeGap": {
+      "inputs": [
+        [
+          "set",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "envelopePair": {
+      "inputs": [
+        [
+          "set",
+          "set",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "endAlong": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "endAcross": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "signedOffset": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "apexError": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "outerError": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "centreGap": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "meanOffset": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "radialGap": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "nearestEnvelope": {
+      "inputs": [
+        [
+          "set",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "circularGaps": {
+      "inputs": [
+        [
+          "point",
+          "set"
+        ]
+      ],
+      "output": "deg"
+    },
+    "angle": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "deg"
+    },
+    "bearing": {
+      "inputs": [
+        [
+          "point",
+          "point"
+        ]
+      ],
+      "output": "deg"
+    },
+    "angleGap": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "deg"
+    },
+    "turn": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "deg"
+    },
+    "cosine": {
+      "inputs": [
+        [
+          "point",
+          "point"
+        ],
+        [
+          "point",
+          "point",
+          "ray"
+        ],
+        [
+          "point",
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "sine": {
+      "inputs": [
+        [
+          "point",
+          "point"
+        ],
+        [
+          "point",
+          "point",
+          "point"
+        ],
+        [
+          "point",
+          "point",
+          "ray"
+        ],
+        [
+          "point",
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "cosineSum": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "lengthDiff": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "clearance": {
+      "inputs": [
+        [
+          "obstacle",
+          "obstacle"
+        ],
+        [
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "reflection": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "axis"
+        ],
+        [
+          "point",
+          "point",
+          "ray"
+        ],
+        [
+          "point",
+          "point",
+          "ray",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "parallelGap": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "ray"
+        ]
+      ],
+      "output": "lu"
+    },
+    "tangentError": {
+      "inputs": [
+        [
+          "path",
+          "path"
+        ]
+      ],
+      "output": "scalar"
+    },
+    "centroidOffset": {
+      "inputs": [
+        [
+          "point",
+          "set"
+        ]
+      ],
+      "output": "lu"
+    },
+    "radiusError": {
+      "inputs": [
+        [
+          "point",
+          "point"
+        ]
+      ],
+      "output": "lu"
+    },
+    "closing": {
+      "inputs": [
+        [
+          "segment",
+          "segment"
+        ]
+      ],
+      "output": "lu"
+    },
+    "directionError": {
+      "inputs": [
+        [
+          "point",
+          "point",
+          "ray"
+        ]
+      ],
+      "output": "scalar"
+    }
+  },
+  "actions": {
+    "pin": [
+      "vertex"
+    ],
+    "tie": [
+      "edge",
+      "cycle",
+      "spine",
+      "chain",
+      "group"
+    ],
+    "seed": [
+      "graph"
+    ],
+    "solve.all": [
+      "graph"
+    ],
+    "solve.prefix": [
+      "layer"
+    ],
+    "restart": [
+      "graph"
+    ],
+    "regularize": [
+      "cycle"
+    ],
+    "flip.inside": [
+      "fork"
+    ],
+    "flip.inversions": [
+      "branchPair",
+      "layer"
+    ],
+    "mirror": [
+      "branchPair"
+    ],
+    "squarePair": [
+      "pair"
+    ],
+    "alignEnds": [
+      "layer"
+    ],
+    "permute.incoming": [
+      "pair"
+    ],
+    "permute.outgoing": [
+      "layer",
+      "pair"
+    ],
+    "route.circumcircle": [
+      "pair"
+    ],
+    "route.semicircle": [
+      "cycle"
+    ],
+    "route.parallel": [
+      "edge"
+    ],
+    "route.self": [
+      "edge"
+    ],
+    "route.hidden": [
+      "edge"
+    ],
+    "separate": [
+      "graph"
+    ],
+    "snap": [
+      "graph"
+    ],
+    "extend": [
+      "edge"
+    ],
+    "orient": [
+      "graph"
+    ]
+  },
+  "dynamicFacts": [
+    "outside",
+    "toward",
+    "incomingDeg",
+    "startGap",
+    "overlap",
+    "radius",
+    "lean"
+  ],
+  "missing": {
+    "selector": "no-match",
+    "operand": "INVALID_INPUT",
+    "nonFinite": "NUMERIC_ERROR"
+  },
+  "derivatives": {
+    "default": "bound dependencies",
+    "active": "union minus pinned axes",
+    "step": "forward"
+  },
+  "postfix": {
+    "unary": [
+      "abs",
+      "sinDeg",
+      "cosDeg",
+      "tanDeg",
+      "deg",
+      "lu"
+    ],
+    "binary": [
+      "+",
+      "-",
+      "*",
+      "/",
+      "min",
+      "max",
+      "pow"
+    ],
+    "ternary": [
+      "choose"
+    ]
+  },
+  "losses": [
+    "square",
+    "floor",
+    "ceiling",
+    "absoluteCeiling",
+    "linear",
+    "saturate"
+  ],
+  "limits": {
+    "expression": 128,
+    "samples": 32,
+    "pipeline": 128,
+    "replay": 1,
+    "terms": 1000000,
+    "solves": 1000000,
+    "candidates": 1000000,
+    "totalIterations": 1000000,
+    "trace": 65536
+  }
+}

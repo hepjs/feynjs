@@ -1,5 +1,5 @@
 import type { EdgeStyle } from "../model.ts";
-import { nucleonCount } from "../render/nucleus.ts";
+import { nucleonCount } from "../particles/nucleus.ts";
 import type { ParticleProperties } from "./properties.ts";
 
 /**

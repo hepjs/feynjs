@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1, "kind": "problem", "id": "cascade", "profile": "classic",
+  "panel": "p1", "unit": "pt", "pitch": 40, "model": "sm",
+  "vertices": [
+    { "id": "i1", "role": "in", "rank": 0, "fixed": { "x": 0, "y": 20 } },
+    { "id": "i2", "role": "in", "rank": 0, "fixed": { "x": 0, "y": -20 } },
+    { "id": "origin", "role": "internal", "rank": 1 },
+    { "id": "v", "role": "internal", "rank": 2 },
+    { "id": "b", "role": "out", "rank": 3 },
+    { "id": "w", "role": "internal", "rank": 3 },
+    { "id": "lepton", "role": "out", "rank": 4 },
+    { "id": "nu", "role": "out", "rank": 4 }
+  ],
+  "edges": [
+    { "id": "a1", "from": "i1", "to": "origin", "participation": "visible" },
+    { "id": "a2", "from": "i2", "to": "origin", "participation": "visible" },
+    { "id": "parent", "from": "origin", "to": "v", "participation": "visible", "uid": "u000026", "tags": ["fermion", "massive"], "properties": { "p004": 6 } },
+    { "id": "leaf", "from": "v", "to": "b", "participation": "visible", "uid": "u000032", "tags": ["fermion"], "properties": { "p004": 5 } },
+    { "id": "carrier", "from": "v", "to": "w", "participation": "visible", "uid": "u000003", "tags": ["boson"], "properties": { "p004": 24 } },
+    { "id": "f1", "from": "w", "to": "lepton", "participation": "visible" },
+    { "id": "f2", "from": "w", "to": "nu", "participation": "visible" }
+  ],
+  "groups": [], "options": { "why": true }
+}

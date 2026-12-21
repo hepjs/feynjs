@@ -64,7 +64,8 @@ reader announces the one and reads the other on request; on this site the downlo
 *Copy description*.
 
 ```js
-feynjs.explain(`
+import { explain } from "feynjs";
+explain(`
   p p > t tbar
   t > b W+(> e+ nu)
   tbar > bbar W-(> q qbar)

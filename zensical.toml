@@ -81,7 +81,6 @@ extra_css = ["stylesheets/feynjs.css", "stylesheets/theme.css"]
 extra_javascript = [
   "javascripts/feynjs.min.js",
   "javascripts/feynjs-init.js",
-  "javascripts/playground.js",
 ]
 
 [project.theme]

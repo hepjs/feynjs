@@ -81,8 +81,8 @@ and inside overlay commands, which is how a slide is built up step by step:
 
 These run neither Node.js nor shell escape. Run `feynjs cache` once on your own machine and upload
 the `*-feynjs-*.tex` files with your document: they need only TikZ-Feynman. On arXiv they compile
-with pdfLaTeX, and LaTeXML turns them into the HTML version with the waves of photons, W and Z
-kept (the package swaps TikZ-Feynman's own wave, which LaTeXML cannot draw, for one it can).
+with pdfLaTeX, and the PDF wave matches the page: sin(sin x). LaTeXML turns them into the HTML
+version with those waves kept as a coil, a plain sine, which it can draw.
 
 The drawings are the same on every machine: feynjs lays a diagram out bit for bit alike on every
 processor and in every JavaScript engine, so a coauthor's `feynjs cache` gives the same paper.

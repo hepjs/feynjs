@@ -7,22 +7,8 @@
 // say what is under the pointer, show which line of the source made it, and change the source
 // by name: moving a point writes `b at (x, y)`, drawing a line writes `a -- [gluon] b`. The same
 // names are what a program, or a language model, reads to refer to a part of the diagram.
-(function () {
+export const build = (function () {
   "use strict";
-  // (toTikz is on the page's feynjs; should a build without it be in use, the full file beside it,
-  // feynjs-full.min.js, is fetched the first time TikZ is asked for and takes the global over)
-  let tools = null;
-  const loadTools = () => tools || (tools = new Promise((resolve, reject) => {
-    if (window.feynjs && typeof window.feynjs.toTikz === "function") return resolve(window.feynjs);
-    const main = [...document.scripts].find((s) => /feynjs(\.min)?\.js(\?|$)/.test(s.src));
-    if (!main) return reject(new Error("the TikZ tools could not be found beside feynjs"));
-    const tag = document.createElement("script");
-    tag.src = main.src.replace(/feynjs(\.min)?\.js/, "feynjs-full.min.js");
-    tag.onload = () => (typeof window.feynjs?.toTikz === "function" ? resolve(window.feynjs) : reject(new Error("the TikZ tools did not load")));
-    tag.onerror = () => { tools = null; reject(new Error("the TikZ tools could not be loaded")); };
-    document.head.appendChild(tag);
-  }));
-
   // (grouped as the menus show them; every one drawn by this site's own diagrams)
   const GROUPS = {
     "Standard Model": {
@@ -114,44 +100,214 @@
   const NS = "http://www.w3.org/2000/svg";
   const svgEl = (name, attrs) => { const el = document.createElementNS(NS, name); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
 
-  function build(root) {
+  // Icons are decorative. Each control also has a visible name or an accessible label.
+  const paths = {
+    layers: "M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5",
+    random: "M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-6c1-2 2-3 4-3h2m-3-3 3 3-3 3",
+    undo: "M9 5 3 11l6 6M3 11h10a7 7 0 0 1 7 7",
+    redo: "m15 5 6 6-6 6m6-6H11a7 7 0 0 0-7 7",
+    share: "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
+    export: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+    expand: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+    shrink: "M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6",
+    design: "M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18",
+    move: "M4 3l16 10-7 1-4 7z",
+    draw: "m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4",
+    erase: "m3 14 11-11 7 7-10 11H9zM8 9l7 7M11 21h10",
+    why: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.1",
+    code: "m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16",
+    left: "M3 4h18v16H3zM9 4v16", right: "M3 4h18v16H3zM15 4v16",
+    down: "m6 9 6 6 6-6", plus: "M5 12h14M12 5v14", minus: "M5 12h14",
+    fit: "M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9h10v6H7z",
+    settings: "M4 7h5m4 0h7M4 17h9m4 0h3M9 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+    library: "M4 4v16M9 4v16m5-15 6 14",
+    search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
+    data: "M9 3H7v6l-3 3 3 3v6h2M15 3h2v6l3 3-3 3v6h-2",
+    close: "m6 6 12 12M6 18 18 6",
+  };
+  const icon = (name) => `<svg class="pg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+  const action = (name, label, text = "") => `<button type="button" data-do="${name}" title="${label}" aria-label="${label}">${icon(name)}${text && `<span>${text}</span>`}</button>`;
+  const panel = (side, name) => `<button type="button" data-panel="${side}" title="Toggle ${name}" aria-label="Toggle ${name}" aria-expanded="true">${icon(side)}</button>`;
+  const divider = (side, name) => `<div class="pg-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize ${name}" data-resize="${side}"></div>`;
+
+  function build(root, signal) {
     root.innerHTML = `
       <div class="pg-pane">
-        <div class="pg-top" role="toolbar" aria-label="Playground controls">
-          <span class="pg-seg" data-group="tool">
-            <button type="button" data-tool="move" class="pg-active" title="Drag points to move them">Move</button>
-            <button type="button" data-tool="draw" title="Click empty space for a point; drag from a point to draw a line">Draw</button>
-            <button type="button" data-tool="erase" title="Click a point or a line to remove it">Erase</button>
-          </span>
+        <div class="pg-top">
+          <label class="pg-examples">${icon("layers")}<span>Examples</span>${icon("down")}
+            <select class="pg-example" aria-label="Examples"><option value="">Examples…</option>${Object.entries(GROUPS).map(([group, list]) => `<optgroup label="${group}">${Object.keys(list).map((k) => `<option>${k}</option>`).join("")}</optgroup>`).join("")}</select>
+          </label>
+          ${action("random", "Random example")}
           <span class="pg-sep"></span>
-          <select class="pg-example" aria-label="Examples"><option value="">Examples…</option>${Object.entries(GROUPS).map(([group, list]) => `<optgroup label="${group}">${Object.keys(list).map((k) => `<option>${k}</option>`).join("")}</optgroup>`).join("")}</select>
-          <button type="button" data-do="surprise" title="A random example">Random</button>
-          <span class="pg-sep"></span>
-          <select data-switch="layout" title="Layout engine" aria-label="Layout engine"><option value="">Layout: forces</option><option value="grid">Layout: grid</option><option value="manual">Layout: manual</option><option value="v1">Layout: v1</option></select>
-          <span class="pg-seg pg-gridkind" hidden><button type="button" data-grid="">Square</button><button type="button" data-grid="iso">Iso</button></span>
-          <select class="pg-styling" title="Styling" aria-label="Styling">${STYLINGS.map((s, i) => `<option value="${i}">${i ? s.name[0].toUpperCase() + s.name.slice(1) : "Plain"}</option>`).join("")}</select>
-          <select data-switch="size" title="Size" aria-label="Size"><option value="">Size: normal</option><option value="small">Size: small</option><option value="large">Size: large</option></select>
-          <button type="button" data-do="why" class="pg-why" title="debug: on, why each line lies where it does: each line marked with the family of rules that shapes it">Why?</button>
-          <span class="pg-actions">
-            <span class="pg-seg"><button type="button" data-do="undo" title="Undo (⌘Z outside the editor)">Undo</button><button type="button" data-do="redo" title="Redo (⇧⌘Z)">Redo</button></span>
-            <span class="pg-sep"></span>
-            <span class="pg-seg"><button type="button" data-do="share" title="Copy a link that holds the source">Share</button><button type="button" data-do="svg" title="Download an SVG">SVG</button><button type="button" data-do="png" title="Download a PNG">PNG</button><button type="button" data-do="tikz" title="TikZ-Feynman code">TikZ</button></span>
-          </span>
+          ${action("undo", "Undo")}${action("redo", "Redo")}
+          <span class="pg-space"></span>
+          ${action("share", "Copy share link", "Share")}
+          <div class="pg-menu">
+            <button type="button" class="pg-export" aria-expanded="false">${icon("export")}Export${icon("down")}</button>
+            <div class="pg-pop" hidden>
+              <button type="button" data-do="svg">SVG <small>Vector</small></button>
+              <button type="button" data-do="png">PNG <small>Image</small></button>
+              <button type="button" data-do="tikz">TikZ <small>LaTeX</small></button>
+            </div>
+          </div>
+          <span class="pg-sep"></span>${action("expand", "Full screen")}
         </div>
         <div class="pg-body">
-          <div class="pg-editor"><textarea class="pg-source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="feynjs source"></textarea><div class="pg-status"></div></div>
-          <div class="pg-stage"><div class="pg-drawing" aria-live="polite"></div><div class="pg-hover"></div><div class="pg-hint"></div></div>
-          <div class="pg-palette" aria-label="Line to draw with">${PALETTE_GROUPS.map(([head, names]) => `<div class="pg-palette-head">${head}</div>` + names.map((p) => `<button type="button" class="pg-chip${p === PALETTE[0] ? " pg-active" : ""}" draggable="true" data-style="${p}" title="${p}: click to draw with it, or drop it on a line; write [${p}] in the source"><span class="pg-chip-line"></span><span class="pg-chip-name">${p}</span></button>`).join("")).join("")}<a class="pg-palette-more" href="../authoring/particles/" title="Every particle name feynjs knows">All particles →</a></div>
+          <div class="pg-editor">
+            <div class="pg-head">${icon("code")}Source<span class="pg-space"></span>${panel("left", "source")}</div>
+            <div class="pg-code">
+              <div class="pg-numbers" aria-hidden="true"></div>
+              <textarea class="pg-source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="feynjs source"></textarea>
+            </div>
+            ${action("data", "Diagram data", "Diagram data")}
+          </div>
+          ${divider("left", "source")}
+          <div class="pg-center">
+            <div class="pg-controls" role="group" aria-label="Drawing tools">
+              ${panel("left", "source")}
+              ${["move", "draw", "erase"].map((tool, i) => `<button type="button" data-tool="${tool}" aria-label="${["Move","Draw","Erase"][i]}" aria-pressed="${!i}" title="${["Move","Draw","Erase"][i]}">${icon(tool)}<span>${["Move","Draw","Erase"][i]}</span></button>`).join("")}
+              <button type="button" data-do="design" aria-pressed="false" aria-label="Design" title="Design on a grid">${icon("design")}<span>Design</span></button>
+              <span class="pg-space"></span>
+              <div class="pg-menu">
+                <button type="button" aria-expanded="false" aria-label="Layout and appearance" title="Layout and appearance">${icon("settings")}<span class="pg-current">Forces</span>${icon("down")}</button>
+                <div class="pg-pop pg-options" hidden>
+                  <label>Layout<select data-switch="layout" aria-label="Layout engine"><option value="">Forces</option><option value="grid">Grid</option><option value="manual">Manual</option><option value="gnn">Graph net</option><option value="voronoi">Voronoi</option><option value="voronoi-particles">Voronoi particles</option></select></label>
+                  <div class="pg-gridkind" hidden><button type="button" data-grid="">Square</button><button type="button" data-grid="iso">Iso</button></div>
+                  <label>Style<select class="pg-styling" aria-label="Styling">${STYLINGS.map((s, i) => `<option value="${i}">${i ? s.name[0].toUpperCase() + s.name.slice(1) : "Plain"}</option>`).join("")}</select></label>
+                  <label>Size<select data-switch="size" aria-label="Size"><option value="">Normal</option><option value="small">Small</option><option value="large">Large</option></select></label>
+                </div>
+              </div>
+              <button type="button" data-do="studio" aria-label="Contract Studio" title="Contract Studio preview">Studio</button>
+              ${action("why", "Explain layout", "Why?")}${panel("right", "library")}
+            </div>
+            <div class="pg-stage">
+              <div class="pg-drawing" aria-live="polite"></div>
+            </div>
+            <div class="pg-feedback"><span class="pg-hover"></span><span class="pg-status" role="status"></span><span class="pg-hint"></span></div>
+          </div>
+          ${divider("right", "library")}
+          <div class="pg-library">
+            <div class="pg-head">${icon("library")}Library<span class="pg-space"></span>${panel("right", "library")}</div>
+            <label class="pg-search">${icon("search")}<input type="search" placeholder="Filter library" aria-label="Filter library"></label>
+            <div class="pg-palette" aria-label="Line to draw with">${PALETTE_GROUPS.map(([head, names]) => `<div class="pg-group"><div class="pg-palette-head">${head}</div>` + names.map((p) => `<button type="button" class="pg-chip" aria-pressed="${p === PALETTE[0]}" draggable="true" data-style="${p}" title="${p}: click to draw with it, or drop it on a line; write [${p}] in the source"><span class="pg-chip-line" aria-hidden="true"></span><span>${p}</span></button>`).join("") + "</div>").join("")}<span class="pg-empty" hidden>No matches</span></div>
+            <a class="pg-palette-more" href="../authoring/particles/">All particles →</a>
+          </div>
+        </div>
+        <div class="pg-bottom">
+          <span class="pg-state"></span><span class="pg-counts"></span>
+          <span class="pg-space"></span>
+          ${action("minus", "Zoom out")}<output class="pg-scale">100%</output>${action("plus", "Zoom in")}
+          <span class="pg-sep"></span>${action("fit", "Fit diagram")}
         </div>
       </div>
-      <details class="pg-model"><summary>The diagram as data: what a program, or an AI, sees</summary><pre><code></code></pre></details>
-      <details class="pg-tikz" hidden><summary>TikZ-Feynman code</summary><pre><code></code></pre></details>`;
+      <dialog class="pg-output" aria-labelledby="pg-output-title"><div class="pg-head"><span id="pg-output-title"></span><span class="pg-space"></span><button type="button" data-copy>Copy</button>${action("close", "Close")}</div><pre><code></code></pre></dialog>`;
     const $ = (sel) => root.querySelector(sel);
     const drawing = $(".pg-drawing"), hover = $(".pg-hover"), hint = $(".pg-hint");
     const source = $(".pg-source"), status = $(".pg-status");
-    const modelOut = $(".pg-model code"), tikz = $(".pg-tikz");
     let model = null, timer = 0, tool = "move", brush = PALETTE[0];
-    const UNIT = { x: 52, y: 34 };
+    const UNIT = { x: 40, y: 40 };
+
+    const output = $(".pg-output"), stageEl = $(".pg-stage"), body = $(".pg-body");
+    const numbers = $(".pg-numbers"), filter = $(".pg-search input");
+    function showOutput(name, text) {
+      $(".pg-output .pg-head span").textContent = name;
+      $(".pg-output code").textContent = text;
+      $("[data-copy]").textContent = "Copy";
+      output.showModal();
+    }
+    $("[data-copy]").addEventListener("click", async (e) => {
+      const button = e.currentTarget, code = $(".pg-output code");
+      try { await navigator.clipboard.writeText(code.textContent); button.textContent = "Copied"; }
+      catch { window.getSelection().selectAllChildren(code); button.textContent = "Select & copy"; }
+    });
+    function updateLines() {
+      const lines = source.value.split("\n").length;
+      if (numbers.dataset.lines !== String(lines)) {
+        numbers.dataset.lines = String(lines);
+        numbers.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+      }
+      numbers.scrollTop = source.scrollTop;
+    }
+    source.addEventListener("scroll", updateLines);
+    filter.addEventListener("input", () => {
+      const term = filter.value.toLowerCase().trim();
+      for (const chip of root.querySelectorAll(".pg-chip")) chip.hidden = !chip.dataset.style.toLowerCase().includes(term);
+      for (const group of root.querySelectorAll(".pg-group")) group.hidden = !group.querySelector(".pg-chip:not([hidden])");
+      $(".pg-empty").hidden = !!$(".pg-group:not([hidden])");
+    });
+
+    // Panels change the viewport only. Bound each to leave room for the drawing.
+    function togglePanel(side) {
+      const closed = body.classList.toggle(`pg-hide-${side}`);
+      root.querySelectorAll(`[data-panel="${side}"]`).forEach(b => b.setAttribute("aria-expanded", String(!closed)));
+      const next = $(`${closed ? ".pg-controls" : ".pg-head"} [data-panel="${side}"]`);
+      next.focus({ preventScroll: true });
+    }
+    root.querySelectorAll("[data-panel]").forEach(b => b.addEventListener("click", () => togglePanel(b.dataset.panel)));
+    for (const handle of root.querySelectorAll("[data-resize]")) {
+      const side = handle.dataset.resize, left = side === "left", direction = left ? 1 : -1;
+      const panel = $(left ? ".pg-editor" : ".pg-library");
+      const min = left ? 192 : 168;
+      const max = () => Math.max(min, Math.floor(body.clientWidth * (left ? 0.36 : 0.26)));
+      const resize = (width) => {
+        const px = Math.round(Math.min(max(), Math.max(min, width)));
+        body.style.setProperty(`--pg-${side}`, px + "px");
+      };
+      const sizes = new ResizeObserver(() => {
+        handle.setAttribute("aria-valuemin", min);
+        handle.setAttribute("aria-valuemax", max());
+        handle.setAttribute("aria-valuenow", panel.offsetWidth);
+      });
+      sizes.observe(panel);
+      sizes.observe(body);
+      signal.addEventListener("abort", () => sizes.disconnect());
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        const start = e.clientX, width = panel.offsetWidth;
+        handle.setPointerCapture(e.pointerId);
+        handle.onpointermove = event => resize(width + direction * (event.clientX - start));
+        handle.onlostpointercapture = () => { handle.onpointermove = null; };
+      });
+      handle.addEventListener("keydown", (e) => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        resize(panel.offsetWidth + (e.key === "ArrowLeft" ? -12 : 12) * direction);
+      });
+    }
+    let scrollBeforeFull = 0;
+    function full(enabled) {
+      if (enabled) scrollBeforeFull = window.scrollY;
+      root.classList.toggle("pg-full", enabled);
+      const button = $('[data-do="expand"]');
+      button.title = enabled ? "Exit full screen" : "Full screen";
+      button.setAttribute("aria-label", button.title);
+      button.innerHTML = icon(enabled ? "shrink" : "expand");
+      if (!enabled) window.scrollTo({ top: scrollBeforeFull, behavior: "instant" });
+    }
+    function closePopups(except) {
+      for (const popup of root.querySelectorAll(".pg-pop:not([hidden])")) {
+        if (popup === except) continue;
+        popup.hidden = true;
+        popup.previousElementSibling.setAttribute("aria-expanded", "false");
+      }
+    }
+    root.querySelectorAll(".pg-menu > button").forEach(button => button.addEventListener("click", () => {
+      const popup = button.nextElementSibling;
+      closePopups(popup);
+      popup.hidden = !popup.hidden;
+      if (!popup.hidden) {
+        popup.style.right = "";
+        const gap = root.getBoundingClientRect().left + 4 - popup.getBoundingClientRect().left;
+        if (gap > 0) popup.style.right = -gap + "px";
+      }
+      button.setAttribute("aria-expanded", String(!popup.hidden));
+    }));
+    document.addEventListener("pointerdown", e => {
+      if (!e.target.closest(".pg-menu")) closePopups();
+    }, { signal });
+    root.addEventListener("focusout", e => {
+      if (e.relatedTarget && !e.relatedTarget.closest(".pg-menu")) closePopups();
+    });
 
     // ---- the chips: each line drawn by feynjs ------------------------------------------------
     root.querySelectorAll(".pg-chip").forEach((chip) => {
@@ -161,27 +317,40 @@
 
     // ---- history: every change the page makes can be undone ---------------------------------
     const past = [], future = [];
+    function updateHistory() {
+      $('[data-do="undo"]').disabled = !past.length && (typedFrom === null || typedFrom === source.value);
+      $('[data-do="redo"]').disabled = !future.length;
+    }
     function change(next, note) {
       if (next === source.value) return;
       past.push(source.value); future.length = 0;
       source.value = next; draw();
       if (note) say(note);
     }
-    function undo() { if (!past.length) return; future.push(source.value); source.value = past.pop(); draw(); }
-    function redo() { if (!future.length) return; past.push(source.value); source.value = future.pop(); draw(); }
+    function undo() { if (!past.length) return; future.push(source.value); source.value = past.pop(); frozen = null; draw(); }
+    function redo() { if (!future.length) return; past.push(source.value); source.value = future.pop(); frozen = null; draw(); }
     let typedFrom = null;
     source.addEventListener("focus", () => { typedFrom = source.value; });
-    source.addEventListener("blur", () => { if (typedFrom !== null && typedFrom !== source.value) { past.push(typedFrom); future.length = 0; } typedFrom = null; });
+    source.addEventListener("blur", () => { if (typedFrom !== null && typedFrom !== source.value) { past.push(typedFrom); future.length = 0; } typedFrom = null; updateHistory(); });
 
-    const say = (text, error) => { status.textContent = text; status.className = error ? "pg-status pg-error" : "pg-status"; };
+    function say(text, error = false) {
+      status.textContent = text;
+      status.classList.toggle("pg-error", error);
+      $(".pg-state").textContent = error ? "Error" : source.value.trim() ? "Ready" : "Empty";
+      $(".pg-state").classList.toggle("pg-error", error);
+    }
 
+    let predict,experimental;
     function draw(preview) {
       const src = preview ?? source.value;
+      if (preview === undefined) { clearTimeout(timer); timer = 0; }
       root.querySelector('[data-switch="layout"]').value = readSwitch(src, "layout");
       root.querySelector('[data-switch="size"]').value = readSwitch(src, "size");
       const styling = STYLINGS.findIndex((s, i) => i > 0 && Object.entries(s.lines).every(([k, v]) => readSwitch(src, k) === v));
       $(".pg-styling").value = String(Math.max(0, styling));
-      $(".pg-why").classList.toggle("pg-active", readSwitch(src, "debug") === "on");
+      const layout = $('[data-switch="layout"]');
+      $(".pg-current").textContent = layout.selectedOptions[0]?.text || "Forces";
+      $('[data-do="why"]').setAttribute("aria-pressed", String(readSwitch(src, "debug") === "on"));
       const grid = readSwitch(src, "layout") === "grid";
       $(".pg-gridkind").hidden = !grid;
       root.querySelectorAll("[data-grid]").forEach((b) => b.classList.toggle("pg-active", (readSwitch(src, "grid").startsWith("iso") ? "iso" : "") === b.dataset.grid));
@@ -190,25 +359,48 @@
         // first point a little left of the middle; and held, so drawing begins where it is)
         const stage = drawing.parentElement, w = Math.max(320, stage.clientWidth - 40), h = Math.max(180, stage.clientHeight - 56);
         drawing.innerHTML = `<svg xmlns="${NS}" class="feynjs pg-board" viewBox="${(-w / 4 + 40).toFixed(1)} ${(-h / 4).toFixed(1)} ${(w / 2).toFixed(1)} ${(h / 2).toFixed(1)}" width="${w}" height="${h}"></svg>`;
+        fit();
         freeze();
         model = { unit: UNIT, vertices: [], edges: [] };
-        modelOut.textContent = JSON.stringify(model, null, 1);
         say(tool === "draw" ? "" : "An empty board: choose Draw to build a diagram, or pick an example.");
         decorate();
       } else {
         try {
-          drawing.innerHTML = feynjs.render(src, { idPrefix: "pg", model: true });
+          if (!predict && /^\s*layout:\s*(?:gnn|voronoi)/mi.test(src)) {
+            experimental ??= import("./feynjs-experimental.mjs");
+            experimental.then(module=>{
+              predict=module.predict;
+              if (!signal.aborted&&src===source.value) draw();
+            }).catch(error=>{experimental=null;say(error.message,true);});
+            return;
+          }
+          drawing.innerHTML = feynjs.render(src, { idPrefix: "pg", model: true, predict });
           // (while points are being moved or drawn, the frame holds still, so a point stays where
           // it was put; else the drawing fits the pane)
           if (frozen) hold(); else fit();
           say("");
           const meta = drawing.querySelector("metadata.feynjs-model");
           model = meta ? JSON.parse(meta.textContent) : null;
-          modelOut.textContent = model ? JSON.stringify(model, null, 1) : "(this version of feynjs does not write the diagram as data yet)";
+          if (model?.panels) model=null;
+          if (model) {
+            const edges=new Map(model.edges.map(e=>[e.id,e]));
+            for (const node of drawing.querySelectorAll("[data-owner]")) {
+              const e=edges.get(node.dataset.owner);
+              if (!e||node.closest("[data-edge]")) continue;
+              const g=svgEl("g",{"data-edge":e.from+"--"+e.to,"data-from":e.from,"data-to":e.to});
+              if(e.particle) g.dataset.particle=e.particle;
+              node.replaceWith(g); g.appendChild(node);
+            }
+          }
           decorate();
-        } catch (e) { say(String(e.message || e), true); }
+        } catch (e) { model = null; drawing.replaceChildren(); say(String(e.message || e), true); }
       }
+      if (tool === "draw" && !frozen) freeze();
       if (preview !== undefined) return;
+      updateHistory();
+      updateLines();
+      const vertices = model?.vertices.length, edges = model?.edges.length;
+      $(".pg-counts").textContent = model ? `${vertices} ${vertices === 1 ? "vertex" : "vertices"} · ${edges} ${edges === 1 ? "edge" : "edges"}` : "";
       history.replaceState(null, "", toHash(src));
       showHint();
     }
@@ -216,7 +408,7 @@
     // the frame the drawing is shown in, held still while points are moved or drawn: its viewBox
     // and its size on the page, as they were when that began. Typing, an example or another tool
     // lets it go, and the drawing fits the pane again.
-    let frozen = null;
+    let frozen = null, zoom = 1;
     function freeze() {
       const svg = drawing.querySelector("svg");
       if (!svg) return;
@@ -231,15 +423,49 @@
     // size kept, so a resize only rescales it)
     function fit() {
       const svg = drawing.querySelector("svg"), stage = drawing.parentElement;
-      if (!svg || svg.classList.contains("pg-board")) return;
+      if (!svg) return;
       if (!svg.dataset.w) { svg.dataset.w = svg.getAttribute("width"); svg.dataset.h = svg.getAttribute("height"); }
       const w = parseFloat(svg.dataset.w), h = parseFloat(svg.dataset.h);
       if (!w || !h) return;
-      const k = Math.min((stage.clientWidth - 40) / w, (stage.clientHeight - 56) / h, 2.2);
+      const k = Math.min((stage.clientWidth - 40) / w, (stage.clientHeight - 40) / h, 2.2) * zoom;
       if (k > 0) { svg.setAttribute("width", (w * k).toFixed(1)); svg.setAttribute("height", (h * k).toFixed(1)); }
     }
-    let lastStage = 0;
-    new ResizeObserver(() => { const size = drawing.parentElement.clientWidth * 10000 + drawing.parentElement.clientHeight; if (size !== lastStage) { lastStage = size; fit(); } }).observe(drawing.parentElement);
+    // Resizing or zooming is a view operation. Keep the current SVG and URL.
+    function resizeView() {
+      if (design) return design.resize();
+      const svg = drawing.querySelector("svg");
+      if (!svg || gesture) return;
+      fit();
+      if (frozen) freeze();
+      svg.querySelectorAll(".pg-snapgrid, .pg-ghost").forEach(el => el.remove());
+      snapGrid(svg);
+    }
+    // Fitting writes SVG dimensions. Defer those writes until after delivery
+    // so a mobile breakpoint cannot trigger a nested resize in WebKit.
+    let resizeFrame;
+    const observer = new ResizeObserver(() => {
+      if (!resizeFrame) resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = undefined;
+        if (!signal.aborted) resizeView();
+      });
+    });
+    observer.observe(stageEl);
+    signal.addEventListener("abort", () => {
+      observer.disconnect();
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      clearTimeout(timer);
+      if (gesture?.frame) cancelAnimationFrame(gesture.frame);
+    });
+    function scale(next, reset = false) {
+      zoom = next;
+      $(".pg-scale").textContent = Math.round(100 * zoom) + "%";
+      $('[data-do="minus"]').disabled = zoom <= 0.5;
+      $('[data-do="plus"]').disabled = zoom >= 3;
+      if (reset && frozen && !design) { frozen = null; draw(source.value); }
+      else resizeView();
+      stageEl.scrollLeft = (stageEl.scrollWidth - stageEl.clientWidth) / 2;
+      stageEl.scrollTop = (stageEl.scrollHeight - stageEl.clientHeight) / 2;
+    }
     function showHint() {
       hint.textContent = tool === "draw" ? `Drawing ${brush}: click empty space for a point · drag from a point to another, or out into space`
         : tool === "erase" ? "Click a point or a line to remove it" : "Drag a point to move it · click a part to find its source line";
@@ -326,7 +552,6 @@
 
     // ---- gestures: move, draw, erase ---------------------------------------------------------
     let gesture = null;
-    const stageEl = drawing.parentElement;
     stageEl.addEventListener("pointerdown", (e) => {
       const svg = drawing.querySelector("svg");
       if (!svg || e.button !== 0) return;
@@ -341,6 +566,7 @@
         // (a click on a line restyles it: see the click handler)
         if (!handle && e.target.closest("[data-edge]")) return;
         e.preventDefault(); stageEl.setPointerCapture(e.pointerId);
+        if (!frozen) freeze();
         // (from a point already drawn when the pointer is near it, as the end of a line snaps to one)
         const near = handle ? { x: +handle.getAttribute("cx"), y: +handle.getAttribute("cy"), vertex: handle.dataset.vertex } : target(svg, toSvg(svg, e));
         const start = { x: near.x, y: near.y };
@@ -377,6 +603,12 @@
       }
     });
     stageEl.addEventListener("pointerleave", () => { const ghost = drawing.querySelector(".pg-ghost"); if (ghost) ghost.setAttribute("cx", -1e4); });
+    stageEl.addEventListener("pointercancel", () => {
+      if (!gesture) return;
+      if (gesture.frame) cancelAnimationFrame(gesture.frame);
+      gesture = null;
+      draw(source.value);
+    });
     stageEl.addEventListener("pointerup", (e) => {
       if (!gesture) return;
       const g = gesture; gesture = null;
@@ -440,7 +672,7 @@
     root.querySelectorAll(".pg-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         brush = chip.dataset.style;
-        root.querySelectorAll(".pg-chip").forEach((c) => c.classList.toggle("pg-active", c === chip));
+        root.querySelectorAll(".pg-chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
         setTool("draw");
       });
       chip.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", chip.dataset.style); e.dataTransfer.effectAllowed = "copy"; });
@@ -481,7 +713,7 @@
       filling = { k: jets.indexOf(edge) };
       const box = root.getBoundingClientRect();
       filler.style.left = `${Math.min(e.clientX - box.left + 8, root.clientWidth - 250)}px`;
-      filler.style.top = `${e.clientY - box.top + 8}px`;
+      filler.style.top = `${e.clientY - box.top + root.scrollTop + 8}px`;
       filler.hidden = false;
       filler.querySelector("input").value = "";
     }
@@ -495,7 +727,7 @@
     }
     filler.addEventListener("click", (e) => { const b = e.target.closest("[data-fill]"); if (b) fill(b.dataset.fill); });
     filler.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); fill(filler.querySelector("input").value); });
-    document.addEventListener("pointerdown", (e) => { if (!filler.hidden && !filler.contains(e.target) && !e.target.closest?.('[data-object="large"]')) filler.hidden = true; });
+    document.addEventListener("pointerdown", (e) => { if (!filler.hidden && !filler.contains(e.target) && !e.target.closest?.('[data-object="large"]')) filler.hidden = true; }, { signal });
 
     // ---- autocomplete: what fits where the cursor is ------------------------------------------
     // (switches at the start of a line; inside [ ] the line styles, particles, objects and
@@ -526,7 +758,7 @@
       root.appendChild(copy);
       const box = root.getBoundingClientRect(), at = mark.getBoundingClientRect(), from = copy.getBoundingClientRect();
       const ed = source.getBoundingClientRect();
-      const point = { x: ed.left - box.left + (at.left - from.left) - source.scrollLeft, y: ed.top - box.top + (at.top - from.top) - source.scrollTop + parseFloat(style.lineHeight || "16") };
+      const point = { x: ed.left - box.left + (at.left - from.left) - source.scrollLeft, y: ed.top - box.top + root.scrollTop + (at.top - from.top) - source.scrollTop + parseFloat(style.lineHeight || "16") };
       copy.remove();
       return point;
     }
@@ -574,6 +806,47 @@
     });
     menu.addEventListener("mousedown", (e) => { const el = e.target.closest(".pg-choice"); if (el) { e.preventDefault(); accept(+el.dataset.k); } });
 
+    // The inspector, engineering grid and draft edits load only on first use.
+    let design = null, retries = 0;
+    const designButton = $('[data-do="design"]');
+    async function openDesign() {
+      if (design) {
+        if (design.dirty()) return say("Choose Apply or Cancel to leave this draft.");
+        return design.close();
+      }
+      if (gesture || designButton.disabled) return;
+      designButton.disabled = true;
+      try {
+        const url = new URL("./playground-design.js", import.meta.url);
+        if (retries) url.searchParams.set("retry", retries);
+        const { startDesign } = await import(url);
+        if (signal.aborted || gesture) return;
+        if (timer) draw();
+        closeMenu();
+        filler.hidden = true;
+        design = startDesign({
+          root, signal, stage: stageEl, drawing, source, model, fit, say,
+          example: EXAMPLES["e⁺e⁻ → μ⁺μ⁻"],
+          finish(next, note) {
+            design = null;
+            designButton.setAttribute("aria-pressed", "false");
+            if (next !== undefined && next !== source.value) {
+              frozen = null;
+              change(next, note ?? "Positions applied.");
+            } else {
+              draw(source.value);
+              showHint();
+            }
+            designButton.focus({ preventScroll: true });
+          },
+        });
+        designButton.setAttribute("aria-pressed", "true");
+      } catch (error) {
+        retries++;
+        say("Design could not open. Try again. " + error.message, true);
+      } finally { designButton.disabled = false; }
+    }
+
     // ---- controls -----------------------------------------------------------------------------
     function setTool(name) {
       const was = tool;
@@ -581,16 +854,16 @@
       // (drawing: the frame as it is now holds while the tool is on; leaving it, the drawing fits again)
       if (name === "draw" && was !== "draw") freeze();
       if (name !== "draw" && was === "draw") { frozen = null; draw(); }
-      root.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("pg-active", b.dataset.tool === name));
+      root.querySelectorAll("[data-tool]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === name)));
       const svg = drawing.querySelector("svg");
       if (svg) { svg.classList.remove("pg-tool-move", "pg-tool-draw", "pg-tool-erase"); svg.classList.add(`pg-tool-${name}`); }
       showHint();
     }
     root.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", () => setTool(b.dataset.tool)));
-    source.addEventListener("input", () => { frozen = null; later(); });
+    source.addEventListener("input", () => { updateHistory(); updateLines(); frozen = null; later(); });
     root.querySelectorAll(".pg-example").forEach((menu) => menu.addEventListener("change", (e) => {
       if (!e.target.value) return;
-      frozen = null; change(EXAMPLES[e.target.value]); e.target.value = ""; tikz.hidden = true;
+      frozen = null; change(EXAMPLES[e.target.value]); e.target.value = "";
     }));
     root.querySelectorAll("[data-switch]").forEach((sel) => sel.addEventListener("change", () => {
       let src = writeSwitch(source.value, sel.dataset.switch, sel.value);
@@ -605,16 +878,48 @@
       change(src);
     });
     const save = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-    const standalone = () => feynjs.render(source.value, { idPrefix: "pgx", standalone: true });
-    root.querySelector(".pg-top").addEventListener("click", async (e) => {
-      const what = e.target.dataset?.do;
+    const standalone = () => feynjs.render(source.value, { idPrefix: "pgx", standalone: true, predict });
+    root.addEventListener("click", async (e) => {
+      const what = e.target.closest("[data-do]")?.dataset.do;
       if (!what) return;
+      if (e.target.closest(".pg-pop")) $(".pg-export").focus({ preventScroll: true });
+      closePopups();
+      if (what === "studio") {
+        if (design) return say("Close Design before opening Studio.", true);
+        const button = $('[data-do="studio"]');
+        button.disabled = true;
+        try {
+          const studio = await import("./contract-studio.js");
+          if (!signal.aborted) await studio.openStudio(source.value, writePin, change, save, signal, toHash);
+        } catch (error) { say("Studio could not open. " + error.message, true); }
+        finally { button.disabled = false; }
+        return;
+      }
+      if (what === "design") return openDesign();
+      if (design && ["share", "svg", "png", "tikz", "data"].includes(what)) {
+        if (design.dirty()) return say("Apply or cancel your design before sharing or exporting.", true);
+        design.close();
+      }
+      if (what === "expand") return full(!root.classList.contains("pg-full"));
+      if (what === "close") return output.close();
+      if (what === "plus") return scale(Math.min(3, zoom + 0.25));
+      if (what === "minus") return scale(Math.max(0.5, zoom - 0.25));
+      if (what === "fit") return scale(1, true);
+      if (what === "data") {
+        draw();
+        if (model) showOutput("Diagram data", JSON.stringify(model, null, 2));
+        return;
+      }
+      if (["svg", "png", "tikz"].includes(what)) {
+        draw();
+        if (!model || !source.value.trim()) return say("Enter a valid diagram to export.", true);
+      }
       if (what === "undo") undo();
       else if (what === "why") change(writeSwitch(source.value, "debug", readSwitch(source.value, "debug") === "on" ? "" : "on"));
       else if (what === "redo") redo();
-      else if (what === "surprise") {
+      else if (what === "random") {
         const names = Object.keys(EXAMPLES).filter((k) => EXAMPLES[k] !== source.value);
-        change(EXAMPLES[names[Math.floor(Math.random() * names.length)]]);
+        frozen = null; change(EXAMPLES[names[Math.floor(Math.random() * names.length)]]);
       } else if (what === "share") {
         draw();
         try { await navigator.clipboard.writeText(location.href); say("Link copied: it holds the source, so the diagram opens as you see it."); }
@@ -629,21 +934,27 @@
         };
         img.src = url;
       } else if (what === "tikz") {
-        try { tikz.querySelector("code").textContent = (await loadTools()).toTikz(source.value); tikz.hidden = false; tikz.open = true; }
+        try { showOutput("TikZ code", feynjs.toTikz(source.value,{predict})); }
         catch (err) { say(String(err.message || err), true); }
       }
     });
     document.addEventListener("keydown", (e) => {
-      if (!root.isConnected || document.activeElement === source) return;
+      if (!root.isConnected || output.open || design || e.defaultPrevented) return;
+      if (e.key === "Escape") {
+        const popup = $(".pg-pop:not([hidden])");
+        if (popup) { closePopups(); popup.previousElementSibling.focus(); }
+        else if (!filler.hidden) filler.hidden = true;
+        else if (root.classList.contains("pg-full")) full(false);
+      }
+      if (document.activeElement.matches("input,textarea")) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); (e.shiftKey ? redo : undo)(); }
-    });
+    }, { signal });
 
-    source.value = fromHash() ?? EXAMPLES["Top pair, decayed"];
+    const shared = fromHash(), openDraft = shared && location.hash.split("&").includes("studio=1");
+    source.value = shared ?? EXAMPLES["Top pair, decayed"];
     draw();
+    if (openDraft) $('[data-do="studio"]').click();
   }
 
-  const go = () => document.querySelectorAll("[data-feynjs-playground]:not([data-built])").forEach((root) => { root.dataset.built = "1"; build(root); });
-  if (window.document$ && window.document$.subscribe) window.document$.subscribe(go);
-  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
-  else go();
+  return build;
 })();

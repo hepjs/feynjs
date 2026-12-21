@@ -18,3 +18,7 @@ paper/
 TeX/
 python/src/feynjs/static/feynjs.min.js
 python/dist/
+
+python/src/feynjs/static/LICENSE_DEJAVU
+docs/javascripts/feynjs-experimental.mjs
+docs/javascripts/LICENSE_DEJAVU.txt
