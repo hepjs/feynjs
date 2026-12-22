@@ -105,4 +105,14 @@ jobs:
         with:
           path: hashes
           merge-multiple: true
-      - run: node scripts/platform-hashes.mjs --compare hashes/hashes-ubuntu-latest.json $(ls hashes/*.json | grep -v ubuntu-latest.json)
+      - name: Compare every platform and browser against Ubuntu Node
+        shell: bash
+        run: |
+          baseline=hashes/hashes-ubuntu-latest.json
+          others=()
+          for file in hashes/hashes-*.json; do
+            if [[ "$file" != "$baseline" ]]; then
+              others+=("$file")
+            fi
+          done
+          node scripts/platform-hashes.mjs --compare "$baseline" "${others[@]}"
