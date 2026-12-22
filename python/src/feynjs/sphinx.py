@@ -26,11 +26,28 @@ def setup(app):
     app.add_lexer("feynman", TextLexer)
     app.add_lexer("feynjs", TextLexer)
     app.connect("builder-inited", _serve_script)
-    app.add_js_file("feynjs.min.js")
+    app.add_config_value("feynjs_studio", False, "html")
+    app.add_config_value("feynjs_executable", "feynjs", "html")
+    app.connect("doctree-resolved", _static_diagrams)
     return {"version": __version__, "parallel_read_safe": True, "parallel_write_safe": True}
 
 
 def _serve_script(app):
+    if app.config.feynjs_studio:
+        return
+    app.add_js_file("feynjs.min.js")
     static = str(Path(SCRIPT).parent)
     if static not in app.config.html_static_path:
         app.config.html_static_path.append(static)
+
+
+def _static_diagrams(app, doctree, docname):
+    if not app.config.feynjs_studio or app.builder.format != "html":
+        return
+    from docutils import nodes
+    from .studio import render
+
+    for block in list(doctree.findall(nodes.literal_block)):
+        if block.get("language") in ("feynman", "feynjs"):
+            svg = render(block.astext(), executable=app.config.feynjs_executable)
+            block.replace_self(nodes.raw("", svg, format="html"))

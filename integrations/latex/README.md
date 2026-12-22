@@ -39,8 +39,8 @@ noticed (a warning, and the box again) until it is redrawn.
 
 These run neither Node.js nor shell escape. Upload the `*-feynjs-*.tex` files with your
 document: they need only TikZ-Feynman. On arXiv they compile with pdfLaTeX, and LaTeXML turns them
-into the HTML version, with the waves of photons and W, Z bosons kept (the package swaps
-TikZ-Feynman's own wave, which LaTeXML cannot draw, for one it can).
+into the HTML version. The PDF wave matches the page, sin(sin x). LaTeXML keeps the wave as a
+coil, a plain sine, which it can draw.
 
 ## Installing the `feynjs` command
 

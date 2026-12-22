@@ -1,14 +1,14 @@
 import { FeynError } from "../model.ts";
 import { INTERCHANGE_VERSION, interchangeVersion } from "./interchange.ts";
 import type { Edge } from "../model.ts";
-import { splitPanels } from "../render/panels.ts";
+import { splitPanels } from "../parse/panels.ts";
 import { closestName } from "../parse/parse.ts";
 import { nucleonMismatch, nucleusNamed, onlyNucleus } from "../parse/chains.ts";
 import { parseObject, renamedObject } from "../particles/objects.ts";
 import { STYLES, lookupParticle, particleNames } from "../particles/registry.ts";
 import { isExternal, kindOfLine, linesByVertex, readDiagram } from "./prepare.ts";
 import type { Diagram } from "../model.ts";
-import { unknownCommands } from "../label/label.ts";
+import { unknownCommands } from "../typography/index.ts";
 import { TIKZ_LAYOUTS } from "../parse/tikz-layouts.ts";
 
 /**
@@ -139,8 +139,9 @@ const SWITCHES = new Set(["horizontal", "horizontal'", "vertical", "vertical'", 
   "size", "title", "layout", "grid", "grid forks", "view", "projection", "rotate", "reconstruct", "show intermediate",
   "show intermediates", "lattice", "wilson loop", "plaquette", "link", "polyakov loop", "site", "boundary", "axes",
   "background", "debug", "final plane", "colour flow", "nucleon edges", "charge colour", "colours", "colors", "reveal",
-  "edge labels", "chain", "modes", "signal"]);
-const LAYOUTS = new Set(["default", "v2", "manual", "grid"]);
+  "edge labels", "chain", "modes", "signal", "voronoi"]);
+const LAYOUTS = new Set(["default", "v2", "manual", "grid", "gnn", "voronoi", "voronoi-particles"]);
+const VORONOI = new Set(["cells", "vertices", "particles", "particle"]);
 
 /** Switches feynjs does not know, and so passes over (`node distance: 2`), and layouts it does not have. */
 function switchFindings(d: Diagram): Finding[] {
@@ -151,7 +152,9 @@ function switchFindings(d: Diagram): Finding[] {
   const layout = d.directives.layout?.trim().toLowerCase();
   if (layout && TIKZ_LAYOUTS.has(layout)) findings.push({ severity: "info", rule: "tikz-layout", message: `TikZ-Feynman's ${layout} is drawn by feynjs's own force layout` });
   else if (layout === "v1") findings.push({ severity: "warning", rule: "layout-v1", message: `the older rule engine (layout: v1) is gone: the diagram is drawn with the default layout` });
-  else if (layout && !LAYOUTS.has(layout)) findings.push({ severity: "warning", rule: "unknown-layout", message: `there is no layout "${layout}": the default is used (feynjs has default, manual and grid)` });
+  else if (layout && !LAYOUTS.has(layout)) findings.push({ severity: "warning", rule: "unknown-layout", message: `there is no layout "${layout}": the default is used (feynjs has default, manual, grid, gnn, voronoi and voronoi-particles)` });
+  const voronoi = d.directives.voronoi?.trim().toLowerCase();
+  if (voronoi && !VORONOI.has(voronoi)) findings.push({ severity: "warning", rule: "voronoi-mapping", message: `voronoi: ${voronoi} is not a mapping (feynjs has cells and particles)` });
   return findings;
 }
 

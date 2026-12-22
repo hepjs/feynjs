@@ -1,78 +1,52 @@
-// What a page needs to draw diagrams: render(), run(), the plain-English description every SVG
-// carries, and the particle and theme API. The browser file (feynjs.min.js) is built from this
-// alone; the npm entry (index.ts) adds the tools, which only programs use.
-import { parse } from "./parse/parse.ts";
-import { renderDiagram } from "./render/render.ts";
-import { composePanels, splitPanels } from "./render/panels.ts";
-import { themeWith } from "./theme.ts";
-import { registry } from "./particles/registry.ts";
-import { describe as describeText } from "./tools/describe.ts";
-import { explain as explainText } from "./tools/explain.ts";
-import { sourceOf } from "./tools/interchange.ts";
-import type { DiagramInput } from "./tools/interchange.ts";
-import { addDownloadButton, fileNameFor } from "./download.ts";
-import { toTikz } from "./tools-api.ts";
-import { installTooltips } from "./tooltip.ts";
-import type { RenderOptions } from "./render/render.ts";
+// Browser and Node use the same contract pipeline. Only the built-in resources
+// can be called synchronously. External cards use picture() or documentView().
+import {stockDocument,describeGraph,writeSVG,writeTikZ} from "./studio/index.ts";
+import {sourceOf,type DiagramInput} from "./tools/interchange.ts";
+import {addDownloadButton} from "./download.ts";
+import type {Scene} from "./graphics/document.ts";
+export * from "./studio/index.ts";
+export {parse} from "./parse/parse.ts";
+export {FeynError} from "./model.ts";
+export {registerParticle,registerLineStyle,lookupParticle,particleNames,STYLES as lineStyles} from "./particles/registry.ts";
+export type {DiagramInput,DiagramVertex,DiagramEdge} from "./tools/interchange.ts";
+export type {Diagram,Edge,Vertex,EdgeStyle} from "./model.ts";
+export type {Particle} from "./particles/registry.ts";
 
-export { parse } from "./parse/parse.ts";
-export { FeynError } from "./model.ts";
-export { defaultTheme, themeWith } from "./theme.ts";
-export { registerParticle, registerLineStyle, lookupParticle, particleNames, STYLES as lineStyles } from "./particles/registry.ts";
-export { particleInfo, PROPERTIES as particleProperties } from "./particles/properties.ts";
-export type { ParticleProperties } from "./particles/properties.ts";
-export type { DiagramInput, DiagramVertex, DiagramEdge } from "./tools/interchange.ts";
-export type { RenderOptions } from "./render/render.ts";
-export type { Theme, ThemeOverrides, LineLook, VertexLook } from "./theme.ts";
-export type { Particle } from "./particles/registry.ts";
-export type { Diagram, Edge, EdgeStyle, Vertex } from "./model.ts";
-
-/** Make an SVG display correctly on its own: black ink on a plain background. */
-function makeStandalone(svg: string, background: string): string {
-  const withColour = svg.replace(/^<svg /, '<svg color="#000000" ');
-  return withColour.replace(/(<svg[^>]*>)/, `$1<rect x="-100000" y="-100000" width="200000" height="200000" fill="${background}"/>`);
+export interface RenderOptions {
+  idPrefix?:string; model?:boolean; standalone?:boolean; levels?:boolean; tooltips?:boolean;
+  columns?:number; predict?:NonNullable<Parameters<typeof stockDocument>[1]>["predict"];
 }
 
-/**
- * Diagram source text -> SVG markup. Throws FeynError on bad input. Lines of `---` split the
- * source into panels drawn side by side, each captioned (a), (b), ... or with the text after the dashes.
- */
-export function render(input: string | DiagramInput, options: RenderOptions = {}): string {
-  const source = sourceOf(input);
-  // the same source drawn the same way again (a page revisited, an edit elsewhere) is not
-  // laid out again
-  const key = `${registry.version}\u0000${JSON.stringify(options)}\u0000${source}`;
-  const known = drawn.get(key);
-  if (known !== undefined) {
-    drawn.delete(key);
-    drawn.set(key, known);
-    return known;
-  }
-  const svg = draw(source, options);
-  drawn.set(key, svg);
-  if (drawn.size > DRAWN_KEPT) drawn.delete(drawn.keys().next().value!);
+type Panel=ReturnType<typeof stockDocument>["panels"][number];
+function metadata(p:Panel,contract?:unknown) {
+  const graph=p.graph;
+  if (!("layout" in p)) return {vertices:[],edges:[],projection:graph.directives.view};
+  const at=new Map(p.layout.points.map(v=>[v.id,v.at]));
+  return {unit:{x:p.problem.pitch,y:p.problem.pitch},contract,vertices:graph.vertices.map(v=>{
+    const point=at.get(v.id)!;
+    return {id:v.id,x:point.x,y:-point.y,at:[point.x/p.problem.pitch,point.y/p.problem.pitch],role:v.role==="internal"?undefined:v.role,label:v.art.label,
+      particle:graph.edges.find(e=>e.from===v.id||e.to===v.id)?.name};
+  }),edges:graph.edges.map(e=>({id:e.id,from:e.from,to:e.to,line:e.art.style.line,particle:e.name,uid:e.uid})),
+    groups:graph.groups,why:p.layout.why};
+}
+
+export function renderScene(scene:Scene,panels:Panel[],options:RenderOptions={},contract?:unknown) {
+  const title=panels.map(p=>describeGraph(p.graph).title).join(" / ");
+  const model=options.model?(panels.length===1?metadata(panels[0],contract):{panels:panels.map(p=>metadata(p))}):undefined;
+  const svg=writeSVG(scene,{prefix:options.idPrefix??"feyn",title,world:true,model});
+  if(typeof svg!=="string") throw svg;
   return svg;
 }
-
-// (explain takes the source as text, or the diagram as data)
-/** The diagram in plain English. */
-export const explain = (input: string | DiagramInput) => explainText(sourceOf(input));
-
-/** The drawings made most recently, by source and options (oldest first). */
-const drawn = new Map<string, string>();
-const DRAWN_KEPT = 256;
-
-function draw(source: string, options: RenderOptions): string {
-  const panels = splitPanels(source);
-  let svg: string;
-  if (panels.length <= 1 && !/^\s*-{3,}/m.test(source)) {
-    svg = renderDiagram(parse(source), options);
-  } else {
-    const theme = themeWith(options.theme);
-    const svgs = panels.map((p, i) => renderDiagram(parse(p.source), { ...options, idPrefix: `${options.idPrefix ?? "feyn"}p${i}` }));
-    svg = composePanels(svgs, panels.map((p) => p.caption), theme, options.panelsPerRow ?? (panels.some((p) => p.joiner || p.step) ? panels.length : 3), panels.map((p) => p.joiner), panels.map((p) => p.step), panels.map((p) => p.stepInputs));
-  }
-  return options.standalone ? makeStandalone(svg, options.background ?? "#ffffff") : svg;
+export function render(input:string|DiagramInput,options:RenderOptions={}) {
+  const doc=stockDocument(sourceOf(input),{columns:options.columns,predict:options.predict});
+  return renderScene(doc.scene,doc.panels,options);
+}
+export type TikzOptions={standalone?:boolean;unit?:number;predict?:RenderOptions["predict"]};
+export function toTikz(input:string|DiagramInput,options:TikzOptions={}) {
+  const result=writeTikZ(stockDocument(sourceOf(input),{predict:options.predict}).scene,options.standalone!==false,
+    options.unit===undefined?1:options.unit*72/(2.54*40));
+  if(typeof result!=="string") throw result;
+  return result;
 }
 
 export interface RunOptions extends RenderOptions {
@@ -100,7 +74,7 @@ let diagramCounter = 0;
  */
 export function run(options: RunOptions = {}): void {
   const { querySelector, root = document, download, progressive, ...renderOptions } = options;
-  if (renderOptions.tooltips) installTooltips();
+
   // (a Markdown code block becomes a plain element first, in place of the block: plain Markdown
   // writes <pre><code class="language-feynman">; highlighters such as MkDocs's and Zensical's
   // put the class on a wrapper round the <pre>; Sphinx writes <div class="highlight-feynman">
@@ -142,7 +116,7 @@ function drawElement(element: HTMLElement, renderOptions: RenderOptions, downloa
     if (!download) { element.innerHTML = svg; return; }
     element.innerHTML = `<span class="feynjs-figure">${svg}</span>`;
     const standalone = () => render(source, { ...renderOptions, idPrefix: `feyn${n}x`, standalone: true });
-    addDownloadButton(element.firstElementChild as HTMLElement, standalone, fileNameFor(processOf(source), `feynman-diagram-${n + 1}`), descriptionOf(source), () => toTikz(source, { standalone: true }));
+    addDownloadButton(element.firstElementChild as HTMLElement, standalone,  `feynman-diagram-${n + 1}`, element.querySelector('title')?.textContent??undefined, () => toTikz(source, { standalone: true }));
   } catch (error) {
     const message = document.createElement("pre");
     message.className = "feynjs-error";
@@ -226,18 +200,4 @@ export function drawPageOnLoad(): void {
   };
   if (document.readyState === "complete") instant();
   else window.addEventListener("load", instant, { once: true });
-}
-
-
-/** A source's plain-English description, panel by panel. */
-function descriptionOf(source: string): string | undefined {
-  try {
-    const panels = splitPanels(source);
-    return panels.length === 1 ? explain(source) : panels.map((p) => `${p.caption}: ${explain(p.source)}`).join(" ");
-  } catch { return undefined; }
-}
-
-/** The process a source draws, for naming its file; nothing for several panels. */
-function processOf(source: string): string | undefined {
-  try { return splitPanels(source).length === 1 ? describeText(source).process : undefined; } catch { return undefined; }
 }

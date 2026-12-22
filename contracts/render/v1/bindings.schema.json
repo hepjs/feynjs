@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "kind": {
+      "type": "string",
+      "const": "bindings"
+    },
+    "id": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "library": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "rules": {
+      "maxItems": 16384,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema1"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "id",
+    "library",
+    "rules"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "input": {
+          "type": "string",
+          "enum": [
+            "point",
+            "path",
+            "region"
+          ]
+        },
+        "view": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "match": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "const": "model"
+                },
+                "model": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "uid": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              "required": [
+                "by",
+                "model",
+                "uid"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "const": "uid"
+                },
+                "uid": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              "required": [
+                "by",
+                "uid"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "const": "properties"
+                },
+                "all": {
+                  "minItems": 1,
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema2"
+                  }
+                }
+              },
+              "required": [
+                "by",
+                "all"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "const": "default"
+                }
+              },
+              "required": [
+                "by"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        },
+        "rid": {
+          "type": "string",
+          "pattern": "^r[0-9]{6}$"
+        }
+      },
+      "required": [
+        "id",
+        "input",
+        "match",
+        "priority",
+        "rid"
+      ],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "pid": {
+          "type": "string",
+          "pattern": "^p[0-9]+$"
+        },
+        "equals": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          ]
+        }
+      },
+      "required": [
+        "pid",
+        "equals"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "urn:feynjs:render:1:bindings",
+  "title": "FeynJS Render Contracts v1 · bindings"
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1, "kind": "job", "id": "samples", "library": "reference", "theme": "paper",
+  "unit": "pt", "frame": { "x": 0, "y": 0, "width": 240, "height": 100 },
+  "calls": [
+    { "panel": "susy", "owner": "e1", "id": "exchange", "rid": "r000012", "z": 1,
+      "geometry": { "kind": "path", "start": { "x": 10, "y": 32 }, "segments": [
+        { "op": "quad", "control": { "x": 50, "y": 60 }, "to": { "x": 90, "y": 32 } }
+      ] } },
+    { "panel": "susy", "owner": "e1", "id": "name", "rid": "r000007", "z": 2,
+      "label": { "format": "math", "value": "\\tilde g" }, "geometry": { "kind": "point", "at": { "x": 50, "y": 56 } } },
+    { "panel": "effective", "owner": "e1", "id": "out", "rid": "r000005", "z": 1, "direction": 1,
+      "geometry": { "kind": "path", "start": { "x": 10, "y": 80 }, "segments": [{ "op": "line", "to": { "x": 90, "y": 80 } }] } },
+    { "panel": "valence", "owner": "p", "id": "boundary", "rid": "r000006", "z": 0,
+      "geometry": { "kind": "region", "start": { "x": 180, "y": 15 }, "segments": [
+        { "op": "arc", "rx": 32, "ry": 35, "angle": 0, "large": false, "ccw": true, "to": { "x": 180, "y": 85 } },
+        { "op": "arc", "rx": 32, "ry": 35, "angle": 0, "large": false, "ccw": true, "to": { "x": 180, "y": 15 } }
+      ] } },
+    { "panel": "valence", "owner": "f1", "id": "upA", "rid": "r000001", "z": 1,
+      "geometry": { "kind": "path", "start": { "x": 120, "y": 70 }, "segments": [{ "op": "line", "to": { "x": 180, "y": 70 } }] } },
+    { "panel": "valence", "owner": "f2", "id": "down", "rid": "r000001", "z": 1,
+      "geometry": { "kind": "path", "start": { "x": 120, "y": 50 }, "segments": [{ "op": "line", "to": { "x": 180, "y": 50 } }] } },
+    { "panel": "valence", "owner": "f3", "id": "upB", "rid": "r000001", "z": 1,
+      "geometry": { "kind": "path", "start": { "x": 120, "y": 30 }, "segments": [{ "op": "line", "to": { "x": 180, "y": 30 } }] } }
+  ]
+}

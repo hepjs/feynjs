@@ -128,10 +128,7 @@ gluon's two lines, in its anticolour: anti-red (cyan), anti-green (magenta) or a
 A gluon so always shows a colour and an anticolour. Where a gluon passes colour between two quarks,
 its two colour lines cross over: each quark's colour goes on to the other.
 
-The colours come from `colourFlow.palette` and the anticolours from `colourFlow.anti` in the
-[theme](../setup/theme.md#colour-flow-colourflow). The same section sets the gap beside the lines, the stroke width and the arrows. The lines
-are drawn in a group with the class `feynjs-colour-flow`, so a stylesheet can fade or hide them.
-
-```css
-svg.feynjs .feynjs-colour-flow { opacity: 0.8; }
-```
+The flow drawing cards use [theme colours](../setup/theme.md). Inspect the
+resolved Job to find each strand and its owner. The matching SVG paths carry
+`data-call` and `data-owner` attributes. Use `data-panel` to distinguish owners
+with the same name in different panels.

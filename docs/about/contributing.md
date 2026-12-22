@@ -28,7 +28,7 @@ make a difference.
 
 - **Name functions for what they do** (`labelExternalLeg`, `spreadKeepingOrder`). A module's
   top-level function reads as a list of named steps.
-- **No magic numbers.** A size, gap, angle or colour belongs in `src/theme.ts`, with a comment
+- **No magic numbers.** A size, gap, angle or colour belongs in `contracts/render/packs/paper.theme.json`, with a comment
   saying what it controls, so users can override it and the [theme reference](../setup/theme.md)
   documents it.
 - **Defaults come from practice.** A layout or style default should match how the diagram is
@@ -42,9 +42,9 @@ make a difference.
 |---|---|
 | change how the source is read | `src/parse/parse.ts`, `src/parse/chains.ts` |
 | add or rename particles | `src/particles/registry.ts` |
-| change where things go | `src/engines/forces/forces.ts` |
-| change how things look | `src/render/`, `src/theme.ts` |
-| change labels | `src/label/label.ts` |
+| change where things go | `contracts/layout/packs/classic.library.json` |
+| change how things look | `src/graphics/`, `contracts/render/packs/paper.theme.json` |
+| change labels | `src/typography/index.ts` |
 | change `check`, `describe`, `toTikz` | `src/tools/` |
 
 ## Development setup
@@ -94,7 +94,7 @@ TikZ-Feynman is GPL-licensed. Its numbers and conventions are a reference; don't
 
 ## Testing
 
-Every approved layout is held in place: `validation/layout-baseline.json` records where each
+Every approved layout is held in place: `test/fixtures/placements/approved.json` records where each
 diagram of the corpus (`validation/atlas/`) puts its points. If a change moves any point by more than a twentieth of a line length, `npm test` fails
 and names it.
 
@@ -116,7 +116,7 @@ the TikZ export. A new feature comes with a test beside the others.
 source (no images), with `validation/manifest.jsonl` naming the paper and figure of each. With
 `examples/`, they are the layouts feynjs is held to.
 
-`validation/layout-baseline.json` records each of them as laid out at the last approval: where
+`test/fixtures/placements/approved.json` records each of them as laid out at the last approval: where
 each of its points lies. `test/layout-baseline.test.ts` fails if any moves, listing which. When a
 change to the layout is meant, look at the diagrams it moved (against their papers, one at a
 time), then approve the new layouts:
@@ -177,7 +177,7 @@ Two pages list what is in the code. For now they are kept by hand in this reposi
 | Page | Lists |
 |---|---|
 | `authoring/particles.md` | the particles in `src/particles/registry.ts` |
-| `setup/theme.md` | the settings in `src/theme.ts` |
+| `setup/theme.md` | the settings in `contracts/render/packs/paper.theme.json` |
 
 Adding a particle or a theme setting means updating its page too. The example pages
 (`docs/authoring/examples/`) are grouped by subject; a new example goes on the page of its subject.

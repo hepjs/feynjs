@@ -34,7 +34,7 @@ path = "src/feynjs/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/feynjs"]
 # (the script is copied in at build time, not kept in git: scripts/python-package.mjs)
-artifacts = ["src/feynjs/static/feynjs.min.js"]
+artifacts = ["src/feynjs/static/feynjs.min.js", "src/feynjs/static/LICENSE_DEJAVU"]
 
 [tool.hatch.build.targets.sdist]
-artifacts = ["src/feynjs/static/feynjs.min.js"]
+artifacts = ["src/feynjs/static/feynjs.min.js", "src/feynjs/static/LICENSE_DEJAVU"]

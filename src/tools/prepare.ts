@@ -1,7 +1,7 @@
 import { assignRoles } from "../engines/roles.ts";
 import type { Diagram, Edge } from "../model.ts";
 import { parse } from "../parse/parse.ts";
-import { inheritStylesFromExternalParticles } from "../render/edge-styles.ts";
+import { inheritStylesFromExternalParticles } from "../particles/edge-styles.ts";
 
 /** A parsed diagram with its legs classified and every line's style settled, but not laid out. */
 export function readDiagram(source: string): Diagram {

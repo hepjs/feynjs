@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kind": "bindings",
+  "id": "nucleon",
+  "library": "scientific",
+  "rules": [
+    {
+      "id": "spinor",
+      "input": "path",
+      "match": {
+        "by": "properties",
+        "all": [
+          {
+            "pid": "p002",
+            "equals": "1/2"
+          }
+        ]
+      },
+      "priority": 0,
+      "rid": "r000005"
+    },
+    {
+      "id": "vector",
+      "input": "path",
+      "match": {
+        "by": "properties",
+        "all": [
+          {
+            "pid": "p002",
+            "equals": 1
+          }
+        ]
+      },
+      "priority": 0,
+      "rid": "r000002"
+    },
+    {
+      "id": "envelope",
+      "input": "region",
+      "match": {
+        "by": "default"
+      },
+      "priority": 0,
+      "rid": "r000006"
+    }
+  ]
+}

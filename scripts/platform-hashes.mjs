@@ -15,14 +15,10 @@ else await hashEveryDiagram(args[0] === "--out" ? args[1] : undefined);
 async function hashEveryDiagram(outFile) {
   const { render } = await import("../dist/feynjs.mjs");
   const hashes = {};
-  for (const file of diagramSources()) hashes[file] = hashOfSvg(drawOrError(render, readFileSync(file, "utf8")));
+  for (const file of diagramSources()) hashes[file] = hashOfSvg(render(readFileSync(file, "utf8")));
   const result = hashRecord(engineName(), `${process.platform}-${process.arch}`, hashes);
   if (outFile) writeFileSync(outFile, JSON.stringify(result, null, 1));
   console.log(`${result.engine} on ${result.platform}: ${result.count} diagrams, digest ${result.digest}`);
-}
-
-function drawOrError(render, source) {
-  try { return render(source); } catch (error) { return `error: ${error.message}`; }
 }
 
 function engineName() {

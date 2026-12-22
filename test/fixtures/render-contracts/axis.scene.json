@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1, "kind": "scene", "id": "axisScene", "job": "axis",
+  "unit": "pt", "frame": { "x": 0, "y": 0, "width": 100, "height": 20 },
+  "nodes": [
+    { "panel": "figure", "owner": "axis", "call": "base", "rid": "r000001", "part": "spine",
+      "bounds": { "x": 9.5, "y": 9.5, "width": 81, "height": 1 },
+      "contours": [{ "start": { "x": 10, "y": 10 }, "closed": false, "segments": [{ "op": "line", "to": { "x": 90, "y": 10 } }] }],
+      "paint": { "stroke": { "color": "#20252B", "width": 1, "cap": "round", "join": "round" } }, "opacity": 1 }
+  ]
+}

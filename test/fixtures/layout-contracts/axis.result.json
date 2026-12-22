@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1, "kind": "result", "id": "axisLayout", "status": "ok",
+  "problem": "axis", "profile": "classic", "panel": "figure", "unit": "pt",
+  "points": [
+    { "id": "left", "at": { "x": 10, "y": 10 } },
+    { "id": "right", "at": { "x": 90, "y": 10 } }
+  ],
+  "routes": [
+    { "id": "axis", "geometry": { "kind": "path", "start": { "x": 10, "y": 10 }, "segments": [{ "op": "line", "to": { "x": 90, "y": 10 } }] } }
+  ],
+  "trace": [], "why": []
+}

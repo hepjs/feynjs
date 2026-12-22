@@ -1,5 +1,5 @@
-import { asMolecule, quarksOf } from "../render/bag.ts";
-import { elementSymbol, nucleusFrom, uprightElement } from "../render/nucleus.ts";
+import { asMolecule, quarksOf } from "../particles/bag.ts";
+import { elementSymbol, nucleusFrom, uprightElement } from "../particles/nucleus.ts";
 import { objectNamed, objectWords, readObject } from "../particles/objects.ts";
 import { expandChains } from "./chains.ts";
 import { lengthInLines } from "./lengths.ts";

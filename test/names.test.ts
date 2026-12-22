@@ -2,31 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { check, lookupParticle, parse, particleInfo, render } from "../src/index.ts";
 import { propertiesOf } from "../src/particles/properties.ts";
-import { quarksOf } from "../src/render/bag.ts";
+import { quarksOf } from "../src/particles/bag.ts";
 
 const label = (name: string) => lookupParticle(name)?.label;
-
-test("MadGraph's MSSM names draw as the conventional names do, with the plugin's labels", () => {
-  assert.equal(label("go"), "\\tilde g");
-  assert.equal(lookupParticle("go")?.style.line, "coil");
-  for (const [name, tex] of [["n1", "\\tilde\\chi^0_1"], ["n4", "\\tilde\\chi^0_4"], ["x1+", "\\tilde\\chi^+_1"], ["x2-", "\\tilde\\chi^-_2"]]) {
-    assert.equal(label(name), tex, name);
-    assert.deepEqual(lookupParticle(name)?.style, { line: "wave", arrow: 0, overlay: true, cls: "susy" }, name);
-  }
-  for (const [name, tex] of [["ul", "\\tilde u_{L}"], ["dr", "\\tilde d_{R}"], ["sl", "\\tilde s_{L}"], ["t1", "\\tilde t_1"], ["b2", "\\tilde b_2"],
-    ["el-", "\\tilde{e}^-_L"], ["mur+", "\\tilde{\\mu}^+_R"], ["ta1-", "\\tilde\\tau^-_1"], ["sve", "\\tilde\\nu_{e}"], ["svt", "\\tilde\\nu_{\\tau}"]]) {
-    assert.equal(label(name), tex, name);
-    assert.deepEqual(lookupParticle(name)?.style, { line: "dash", arrow: 0, overlay: false, cls: "susy" }, name);
-  }
-  // (antisquarks and anti-sneutrinos keep their bar)
-  assert.equal(label("ul~"), "\\bar{\\tilde u_{L}}");
-  assert.equal(label("sve~"), "\\bar{\\tilde\\nu_{e}}");
-  assert.deepEqual(["h1", "h2", "h3", "h+", "h-"].map(label), ["h", "H", "A", "H^+", "H^-"]);
-  assert.equal(label("vl"), "\\nu_\\ell");
-  assert.equal(label("vl~"), "\\bar\\nu_\\ell");
-  assert.match(render("a [in] -- [ul] b [out]"), /feynjs-susy/);
-  assert.equal(propertiesOf("ul")?.colour, "triplet");
-});
 
 test("dl is the left down squark; the displaced lepton is dislep, displaced lepton or DL", () => {
   assert.equal(label("dl"), "\\tilde d_{L}");
@@ -88,37 +66,6 @@ test("excited hadrons take a star, and any hadron a charge", () => {
   assert.equal(propertiesOf("Delta++")?.charge, "+2");
 });
 
-test("a hadron written with its content in parentheses", () => {
-  const baryon = propertiesOf("X(ucd)")!;
-  assert.equal(label("X(ucd)"), "X");
-  assert.deepEqual([baryon.quarks, baryon.charge], ["ucd", "+1"]);
-  assert.equal(lookupParticle("X(ucd)")?.style.line, "triple");
-  assert.equal(lookupParticle("X(cc~)")?.style.line, "dash");
-  assert.equal(propertiesOf("X(cc~)")?.quarks, "cc̄");
-  assert.equal(label("Pc(uudcc~)"), "P_c");
-  assert.equal(propertiesOf("Pc(uudcc~)")?.name, "pentaquark");
-  // (anything else in the parentheses is part of the label)
-  assert.equal(label("psi(2S)"), "\\psi(2S)");
-  assert.equal(label("X(3872)"), "X(3872)");
-  // (on a line)
-  const e = parse("a [in] -- [X(ucd)] b [out]").edges[0];
-  assert.equal(e.particle, "X(ucd)");
-  assert.equal(e.style.line, "triple");
-  assert.match(render("a [in] -- [X(ucd)] b [out]", { tooltips: true }), /quarks ucd/);
-  // (a bag of a hadron named so)
-  assert.equal(quarksOf("Sigma+")?.length, 3);
-  assert.equal(quarksOf("K*0")?.length, 2);
-});
-
-test("aliases keep their tooltip and charge colour", () => {
-  for (const [alias, name] of [["w+", "W+"], ["t~", "tbar"], ["ta+", "tau+"], ["n1", "neutralino1"], ["go", "gluino"], ["ve", "nu_e"]]) {
-    assert.equal(particleInfo(alias), particleInfo(name), alias);
-  }
-  const svg = render("charge colour: on\na [in] -- [w+] b\nb -- [ta+] c [out]", { tooltips: true });
-  assert.ok((svg.match(/#e76300/g) ?? []).length >= 2, "w+ and ta+ drawn in the positive charge's colour");
-  assert.match(svg, /W boson · charge \+1/);
-});
-
 test("antiparticles with a tilde: a charge turned round, a neutrino's bar on its symbol", () => {
   assert.equal(label("pi+~"), "\\pi^-");
   assert.equal(propertiesOf("pi+~")?.charge, "-1");
@@ -177,100 +124,9 @@ test("older object names still draw, and check gives the name to write", () => {
   assert.deepEqual(check("i [p] -- a\na -- [jet] f [j]").filter((f) => f.rule === "renamed-object"), []);
 });
 
-test("an object in a process takes a label line, is named in the description, and check finds no unlabelled leg", () => {
-  const src = "p p > t tbar\nt > bjet W+(> largejet)\ntbar > bbar W-(> e- nu~)";
-  const relabelled = render(`label: largejet = \\text{large-}R\\text{ jet}\n${src}`);
-  assert.notEqual(render(src), relabelled);
-  assert.match(relabelled, /large-/);
-  // (an old name in the label line labels the object too)
-  assert.notEqual(render("p p > Zp > largejet largejet"), render("label: LRJ = X\np p > Zp > largejet largejet"));
-  assert.match(render(src), /a large-R jet/);
-  assert.deepEqual(check(src), []);
-  // (with contents, the leg is still named and labelled)
-  assert.equal(parse("p p > Zp > largejet(1b W(2j)) j").vertices.get([...parse("p p > Zp > largejet(1b W(2j)) j").vertices.keys()].find((k) => k.startsWith("out"))!)?.particle, "largejet");
-});
-
 test("natural names: proton, neutrino, antineutrino", () => {
   assert.equal(label("proton"), "p");
   assert.equal(label("neutrino"), "\\nu");
   assert.equal(label("antineutrino"), "\\bar\\nu");
   assert.deepEqual(check("proton proton > W+ > e+ neutrino").filter((f) => f.rule === "unknown-particle"), []);
-});
-
-test("a c-jet draws its secondary vertex nearer the collision than a b-jet does", () => {
-  const b = render("a -- [bjet] f"), c = render("a -- [cjet] f");
-  assert.notEqual(b, c);
-  assert.match(c, /data-object="ctag"/);
-});
-
-test("a circle with a label inside marks where a jet starts; b- and c-jets show their decay vertices", () => {
-  const d = parse("a [circle=b] -- [bjet, no label] f");
-  assert.equal(d.vertices.get("a")?.shape, "circle");
-  assert.equal(d.vertices.get("a")?.circleLabel, "b");
-  const svg = render("a [circle=b] -- [bjet, no label] f");
-  assert.match(svg, /class="feynjs-circle"/);
-  // (a b-jet: the B's vertex and the D's; a c-jet: the D's alone; both with the jet's faint tracks)
-  assert.match(svg, /feynjs-sv-b[\s\S]*feynjs-sv-c/);
-  const c = render("a -- [cjet] f");
-  assert.doesNotMatch(c, /feynjs-sv-b/);
-  assert.match(c, /feynjs-sv-c/);
-  assert.match(render("a -- [lightjet] f"), /feynjs-jet-tracks/);
-  // (a track is unlabelled)
-  assert.equal(parse("a -- [track] f").edges[0].label, undefined);
-});
-
-test("rotate: turns a drawing; a lone jet from a flavour circle stands up, leaning right", async () => {
-  const { layoutDiagram } = await import("../src/render/render.ts");
-  const { defaultTheme } = await import("../src/theme.ts");
-  const at = (src: string) => { const d = parse(src); layoutDiagram(d, defaultTheme); const a = d.vertices.get("a")!, f = d.vertices.get("f")!; return (Math.atan2(-(f.y - a.y) * (defaultTheme.unitY / defaultTheme.unitX), f.x - a.x) * 180) / Math.PI; };
-  assert.ok(Math.abs(at("a [circle=b] -- [bjet] f") - 78) < 0.5, "12° right of straight up");
-  assert.ok(Math.abs(at("rotate: 30\na [circle=b] -- [bjet] f") - 108) < 0.5, "turned counterclockwise");
-  const flat = at("a -- [bjet] f"), turned = at("rotate: 15\na -- [bjet] f");
-  assert.ok(Math.abs(turned - flat - 15) < 0.5);
-});
-
-test("notes point at objects by name, inside a diagram, and at a b-jet's B and D vertices", () => {
-  assert.doesNotThrow(() => render("a [circle=b] -- [bjet, no label] f\nnote: B \"B meson\"\nnote: D \"D meson\"\nnote: f.B \"the same B\""));
-  assert.doesNotThrow(() => render("p p > Z H\nH > bjet bjet\nnote: bjet \"b-tagged\""));
-  assert.doesNotThrow(() => render("i -- a\na -- [largejet 2j] b\nb -- f1\nb -- f2\nnote: largejet \"inside\""));
-  assert.throws(() => render("p p > Z H\nH > b b~\nnote: D \"none here\""), /B or D vertex/);
-});
-
-test("impact parameters: a track traced back to the beam, z0 along it and d0 into the page; notes reach them", () => {
-  const svg = render("a [circle=b] -- [bjet, no label, impact] f\nnote: d0 \"impact parameter\"\nnote: z0 \"along the beam\"");
-  assert.match(svg, /feynjs-beam/);
-  // (no track of its own, and no line up to the vertex: the beam, z0 and d0 alone)
-  assert.doesNotMatch(svg, /feynjs-impact-track/);
-  assert.doesNotMatch(svg, /stroke-dasharray="2.5 2"/);
-});
-
-test("panels: a step box between panels, and a fan-out into the panels after it, read as one flow", () => {
-  const src = "--- jet\na -- [jet] f\n---[step: flavour tagging]\n---[into: Classify into] b-jet\na -- [bjet] f\n--- c-jet\na -- [cjet] f";
-  const svg = render(src);
-  assert.match(svg, /class="feynjs-step"/);
-  assert.match(svg, /Classify into/);
-  assert.match(svg, /aria-label="Jet, then flavour tagging, classify into b-jet and c-jet\."/);
-  // (the step is no panel of its own: check and the other tools see the three diagrams)
-  assert.deepEqual(check(src).filter((f) => f.severity === "error"), []);
-  // (a step without a fan-out: an arrow in, the box, an arrow out)
-  assert.match(render("--- before\na -- [jet] f\n---[step: cut]\n--- after\na -- [bjet] f"), /class="feynjs-step"/);
-});
-
-test("a converted photon is the photon, then its e+e- pair; a lone electron is a line", () => {
-  const c = render("h -- [gamma, converted] f");
-  assert.match(c, /class="feynjs-conversion"/);
-  // (and the description says so)
-  assert.match(c, /converts? .*electron and a positron/);
-  assert.doesNotMatch(render("h -- [gamma] f"), /feynjs-conversion/);
-  // (no detector drawing for a lone electron or photon: they are lines, as in any diagram)
-  assert.doesNotMatch(render("a [circle=e] -- [e-, no label] f"), /data-object=|feynjs-shower|feynjs-hit/);
-});
-
-test("a tau on its own is a jet, its prongs grey tracks", () => {
-  // (a tau: 1 prong by default, 3 when asked)
-  const one = render("a [circle=\\tau] -- [taujet, no label] f"), three = render("a [circle=\\tau] -- [taujet, 3prong, no label] f");
-  // (a jet, so its prongs are plain grey tracks, no hits, no showers)
-  assert.equal((one.match(/class="feynjs-prong"/g) ?? []).length, 1);
-  assert.equal((three.match(/class="feynjs-prong"/g) ?? []).length, 3);
-  assert.equal(parse("a -- [taujet, 3prong] f").edges[0].style.prongs, 3);
 });

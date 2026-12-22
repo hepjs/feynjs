@@ -149,6 +149,8 @@ export interface HadronGroup {
 }
 
 export interface Diagram {
+  /** Resolved card provenance, included in the SVG model when present. */
+  contract?: { modelUid: string; exampleUid: string; title: string };
   vertices: Map<string, Vertex>;
   edges: Edge[];
   hadrons: HadronGroup[];

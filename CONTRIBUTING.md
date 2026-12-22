@@ -13,12 +13,13 @@ source text ──parse──▶ Diagram ──layout──▶ positions ──r
 |---|---|---|
 | `src/parse/` | Text to a `Diagram`: vertices, lines, options; the process syntax (`p p > t t~`), loops (`{t}`) and production modes (`ggF`, `VBF`) | `parse.ts`, `chains.ts` |
 | `src/particles/` | Names to line styles, labels and properties (`e-`, `W+`, `gluino`, `t~`) | `registry.ts` |
-| `src/engines/forces/` | The default layout: forces balanced by a solver; the grid engine snaps its result | `layout.ts`, `forces.ts` |
-| `src/render/` | Positions to SVG: lines, vertices, labels, hadrons, nuclei, colour flow, notes | `render.ts` |
-| `src/views/` | Other ways to see a diagram: the kinematic (event) view, the lattice view | `kinematic.ts` |
-| `src/label/` | The TeX-subset label renderer | `label.ts` |
-| `src/tools/` | `check`, `describe`, `explain` and the TikZ export | `prepare.ts` |
-| `src/theme.ts` | **Every default number and colour** | |
+| `src/semantics/` | Diagram and physics adapters | `graph.ts` |
+| `src/topology/`, `src/layout/` | Selector binding, placement and routing | `index.ts` |
+| `src/studio/` | Graph to Job and document assembly | `index.ts` |
+| `src/graphics/`, `src/backends/` | Scene compilation and output | `compile.ts` |
+| `src/typography/` | Mathematical labels and outlines | `index.ts` |
+| `src/tools/` | Source inspection and quality | `prepare.ts` |
+| `contracts/` | Models, layout rules, drawing cards and themes | `layout/packs/`, `render/packs/` |
 | `src/model.ts` | The data types shared by all of the above | |
 
 ## Making a change
@@ -41,6 +42,6 @@ npm run docs          # the site, into site/ (needs `pip install -r requirements
 ## Conventions
 
 - Names say what things are; comments say why, in plain words.
-- Numbers belong in `src/theme.ts`, not in the code that uses them.
+- Numbers belong in `contracts/render/packs/paper.theme.json`, not in the code that uses them.
 - A diagram that draws badly is a bug: open an issue with its source and, if you can, the figure
   it should look like.

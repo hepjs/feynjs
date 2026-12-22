@@ -1,0 +1,106 @@
+[
+  {
+    "schemaVersion": 1,
+    "kind": "resources",
+    "id": "resolved",
+    "operators": "1.0.0",
+    "library": {
+      "id": "reference",
+      "sha256": "31a3c76af82d2482aeac717c1cf00b638ab80016aceba2c073d0d7bca2e3e5c1"
+    },
+    "theme": {
+      "id": "paper",
+      "sha256": "ce86a2fe72c8ecb9ce11897962efea39c59f7e3f5cd3c80e42fe8c04af8d6396"
+    },
+    "limits": {
+      "depth": 16
+    },
+    "plain": {
+      "font": {
+        "id": "testFace",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "shaper": {
+        "id": "testShaper",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "api": "outline-v1"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "shapeRequest",
+    "id": "mark",
+    "unit": "pt",
+    "content": {
+      "format": "plain",
+      "value": "A"
+    },
+    "size": 20,
+    "font": {
+      "id": "testFace",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "shaper": {
+      "id": "testShaper",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "api": "outline-v1"
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "shapeResult",
+    "id": "outline",
+    "request": "mark",
+    "unit": "pt",
+    "advance": 24,
+    "ascent": 20,
+    "descent": 0,
+    "glyphs": 1,
+    "contours": [
+      {
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "closed": true,
+        "segments": [
+          {
+            "op": "line",
+            "to": {
+              "x": 12,
+              "y": 20
+            }
+          },
+          {
+            "op": "cubic",
+            "c1": {
+              "x": 18,
+              "y": 20
+            },
+            "c2": {
+              "x": 24,
+              "y": 9
+            },
+            "to": {
+              "x": 24,
+              "y": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "error",
+    "code": "MISSING_FONT",
+    "document": "samples",
+    "pointer": "/calls/1/label",
+    "related": [
+      "susy/name",
+      "r000007"
+    ],
+    "message": "No math shaper is pinned."
+  }
+]

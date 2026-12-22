@@ -2,7 +2,7 @@ import { FeynError } from "../model.ts";
 import type { ChainNucleus, DecayStep } from "../model.ts";
 import { lookupParticle } from "../particles/registry.ts";
 import { parseObject, readObject } from "../particles/objects.ts";
-import { ELEMENTS, elementSymbol, isotopeLabel, nucleonCount } from "../render/nucleus.ts";
+import { ELEMENTS, elementSymbol, isotopeLabel, nucleonCount } from "../particles/nucleus.ts";
 
 /**
  * Decay chains: a shorthand for cascades, written with `>` and expanded into ordinary lines

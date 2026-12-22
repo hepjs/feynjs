@@ -28,6 +28,7 @@ nav = [
       { "JavaScript API" = "get-started/api.md" },
       { "Command line" = "get-started/cli.md" },
       { "Hand-over format" = "get-started/interchange.md" },
+      { "Model cards" = "authoring/contracts.md" },
     ] },
     { "Upgrading" = "get-started/upgrading.md" },
     { "Browsers and Node" = "get-started/browsers.md" },
@@ -80,7 +81,6 @@ extra_css = ["stylesheets/feynjs.css", "stylesheets/theme.css"]
 extra_javascript = [
   "javascripts/feynjs.min.js",
   "javascripts/feynjs-init.js",
-  "javascripts/playground.js",
 ]
 
 [project.theme]

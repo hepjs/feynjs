@@ -4,62 +4,23 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { toTikz } from "../src/tools/tikz.ts";
+import { stockDocument,toTikz } from "../src/page.ts";
 
 // toTikz output must compile with plain pdflatex and TikZ-Feynman, at any size.
 
 const SUSY = readFileSync("examples/susy.feyn", "utf8");
 
-test("the PDF looks like the web page: the theme's line widths, waves, coils, arrows and label sizes", () => {
-  const tikz = toTikz(SUSY, { unit: 1.4, standalone: false });
-  assert.match(tikz, /line width=1\.15pt/, "a line is as thick, for its length, as on the page (1.5 px of 52)");
-  assert.match(tikz, /every photon@@\/\.style=\{[^\n]*coil, aspect=0/, "waves are TikZ coils at zero aspect: any length compiles, and LaTeXML draws them");
-  assert.match(tikz, /every gluon@@\/\.style=\{[^\n]*coil, aspect=0\.8/);
-  assert.match(tikz, /with arrow\/\.style=\{[^\n]*\\fill/, "feynjs's notched arrowhead");
-  assert.doesNotMatch(tikz, /complete sines/);
-});
-
-test("labels are where the web page puts them: one node per label, none left to TikZ", () => {
-  const tikz = toTikz("i1 [e-] -- a -- i2 [e+]\na -- [gamma] b\nf1 [mu-] -- b -- f2 [mu+]", { standalone: false });
-  assert.equal(tikz.match(/\\node\[anchor=base west/g)?.length, 5, "e-, e+, mu-, mu+ and the photon's gamma");
-  assert.doesNotMatch(tikz, /label=|edge label/);
-});
-
-test("hadrons are drawn as on the page: a brace beside the quarks, a shaded ellipse over their ends", () => {
-  const braced = toTikz("in: u1 d1\nout: u2 d2\nu1 [u] -- [fermion] u2 [u]\nd1 [d] -- [fermion] d2 [d]\nmeson: \\pi = u1 d1 [brace]\nmeson: \\pi = u2 d2 [brace]", { standalone: false });
-  assert.equal(braced.match(/\\draw\[color=\{rgb,255:red,192;green,57;blue,43\}[^\n]*\.\. controls/g)?.length, 2, "two braces in the page's hadron red");
-  const shaded = toTikz("in: u1 d1\nout: u2 d2\nu1 [u] -- [fermion] u2 [u]\nd1 [d] -- [fermion] d2 [d]\nmeson: \\pi = u1 d1\nmeson: \\pi = u2 d2", { standalone: false });
-  assert.equal(shaded.match(/ellipse \[x radius=/g)?.length, 2);
-  assert.match(shaded, /fill opacity=0\.2/);
-});
-
-test("a bag is drawn, and a primed vertex name does not collapse onto another", () => {
-  const bag = toTikz("a [bag=proton] -- [photon] b", { standalone: false });
-  assert.doesNotMatch(bag, /undefined/);
-  assert.match(bag, /ellipse \[x radius=/);
-  assert.match(bag, /\\\(d\\\)/);
-  const primed = toTikz("a' [dot] -- [photon] ax [dot]", { standalone: false });
-  assert.match(primed, /\(ax27\) -- \[photon\] \(ax\)/);
-  assert.doesNotMatch(primed, /\(ax\) -- \[photon\] \(ax\)/);
-});
-
-test("a nucleus and a small hatched blob are drawn, not left as an unknown vertex style", () => {
-  const nucleus = toTikz("a [nucleus=He] -- [photon] b", { standalone: false });
-  assert.doesNotMatch(nucleus, /undefined/);
-  assert.match(nucleus, /circle \[radius=/);
-  const hatched = toTikz("a [small hatched blob] -- b", { standalone: false });
-  assert.doesNotMatch(hatched, /undefined/);
-  assert.match(hatched, /pattern=north west lines/);
-});
-
-test("inline: a puts point a on the math axis of the text, as on the web page", () => {
-  assert.match(toTikz("inline: a\ni1 [e-] -- a -- i2 [e+]\na -- [gamma] f [\\gamma]", { standalone: false }), /baseline=\{\(\[yshift=-0\.25em\]a\.base\)\}/);
-});
-
-test("panels are written side by side, each with its caption", () => {
-  const tikz = toTikz(readFileSync("examples/panels.feyn", "utf8"), { standalone: false });
-  assert.equal(tikz.match(/\\begin\{tikzpicture\}/g)?.length, 3);
-  assert.match(tikz, /\(b\) with a Z/);
+test("TikZ replays every scene primitive, preserving line widths at the requested scale",()=>{
+  const scene=stockDocument(SUSY).scene;
+  for(const unit of [1,2]) {
+    const output=toTikz(SUSY,{unit,standalone:false});
+    assert.equal(output.split("\\begin{scope}").length-1,scene.nodes.length);
+    const scale=Number(output.match(/x=([.\d]+)bp/)![1]);
+    assert.ok(Math.abs(scale-unit*72/2.54/40)<1e-4);
+    assert.equal(output.split("line width=").length-1,scene.nodes.filter(n=>n.paint.stroke).length);
+    assert.doesNotMatch(output,/feynmandiagram|NaN|Infinity/);
+  }
+  assert.throws(()=>toTikz(SUSY,{unit:0}));
 });
 
 const TEX = texCompiler();

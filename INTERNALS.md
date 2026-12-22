@@ -4,92 +4,27 @@ How the code is laid out, and how to extend it.
 
 ## Architecture
 
-```text
-source text      p p > t tbar, a -- [photon] b
-   │  expand processes          src/parse/chains.ts
-   │  parse                     src/parse/parse.ts
-   ▼
-Diagram          vertices, edges, styles  ──▶  check, describe, toTikz   src/tools/
-   │  layout, the forces        src/engines/forces/
-   ▼
-positions        a point for every vertex
-   │  render                    src/render/
-   ▼
-SVG
-```
+`src/page.ts` defines the public synchronous renderer. The browser adds automatic
+page startup. The ESM entry also exposes source inspection tools. Both paths
+call `src/studio/index.ts`. The `feynjs/studio` import is an alias of the ESM entry.
 
-### 1. Reading: `src/parse/`
+1. `src/parse/` expands a manuscript into a Diagram. `src/semantics/` converts
+   the Diagram or a physics card into a graph with stable owners. Model definitions
+   resolve particle UIDs and property PIDs independently of drawing style.
+2. `src/topology/` binds selectors against a graph. `src/layout/` executes the
+   selected profile and produces points, traces and routes in points. The positive
+   y axis points up. A source unit spans one pitch. A manual graph preserves its pins.
+3. `src/studio/` translates the resolved graph and routes into a Job. Lattice
+   and event projections also produce Jobs. `src/graphics/` compiles the cards in
+   draw order. `src/typography/` supplies measured contours.
+4. `src/backends/` serializes the Scene to SVG, TikZ, PDF or canvas.
+   Each part retains panel, owner, call and part identity. The editor can reuse
+   these addresses without parsing SVG geometry.
 
-- **`chains.ts`**, `expandChains`: turns process lines (`p p > t tbar`, `t > b W+`) into ordinary
-  edges before anything else sees them. Everything downstream knows only edges.
-- **`parse.ts`**, `parse`: a hand-written reader of the edge syntax into a `Diagram`
-  (`src/model.ts`): vertices, edges with their `EdgeStyle`, hadron groups and switches. It knows
-  nothing about drawing.
-- **`src/particles/registry.ts`**: names to styles and labels. `registry.version` changes whenever
-  a particle or style is added, which clears the render cache.
-
-### 2. Layout: `src/engines/forces/`
-
-The force engine has three parts:
-
-- **`structure.ts`**, `readStructure`: reads off what the forces need, once. That means the order
-  in time, decay generations, heavy and light lines, rails, loops, vacuum pairs, hadrons and
-  exchanges.
-- **`forces.ts`**: the forces. Each is a list of terms (`{ points, energy }`), weighted by
-  `theme.forces`. `allForces` lists them: line length, even angles, time flow, time order,
-  clearance, upright exchange, scattered beams, mirrored branches, beams starting together, the final plane, light
-  lines outside, heavy lines carrying on, no converging, hadrons, vacuum arcs and loop shapes.
-- **`solve.ts`**, `balance`: minimises the total energy with Barzilai-Borwein gradient steps,
-  stopping once a step gains less than 3e-6 of the energy. A term's slope comes from its own
-  `grad` where it has one (line length, time flow, the final plane), else from one small step
-  forward per coordinate. Clearance terms are skipped while their points are far apart and
-  haven't moved enough to matter (exact culling); a solve of 2,500 terms or more finds the ones
-  that can matter through a grid of where things are (each clearance term's `tag` names the
-  two things it keeps apart and its reach) and sums only those, in the same order, so the
-  result is the same to the last bit. The engine's own maths is never used (portable-math.ts).
-
-`layoutWithForces` adds two things to every settle: a very weak `tilt` toward the preferred
-order (the author's `in:` / `out:` order, else the order of names), so arrangements the forces
-hold almost equal come out the same way every time; and, when the settled layout has a fault
-(`faultsOf`: a crossing, a line turning back, a stub, points on top of each other, listed legs
-out of order, a loop out of shape, a hadron's lines out of step), two more settles from starts
-lifted and lowered by a fixed amount per point (`hashOf` its name), keeping one only if it has
-fewer faults.
-
-`engines/forces/layout.ts`, `layoutWithForces`, puts it together: starting positions, balance, then exact
-shapes snapped in afterwards (`settlePairs`, `bendAlongCircles`, `bendLoopArcs`).
-
-To add a force: write a function in `forces.ts` returning a `Force`, give it a weight in
-`ForceRules` (`src/theme.ts`), add it to `allForces`, and refit the weights if needed
-(`scripts/fit/`).
-
-### 3. Drawing: `src/render/`
-
-| File | What it does |
-|---|---|
-| `render.ts` | `renderDiagram`: layout, then a `Scene`, then the SVG |
-| `scene.ts` | the scene being built: bounds, label requests, ids |
-| `edge-styles.ts` | final styles: particle styles, arrows, `arrows: none`, `dots: all` |
-| `edges.ts` | each line with its arrow, momentum and label |
-| `lines.ts` | the line shapes: waves and coils fitted to whole periods, dashes, doubles, cones |
-| `vertices.ts` | dots, blobs, insertions |
-| `hadrons.ts` | hadron ellipses and braces |
-| `panels.ts` | several diagrams side by side |
-
-Labels are placed last: each tries a list of positions and takes the first clear of everything
-already drawn. `src/label/label.ts` typesets the TeX subset into SVG text, with widths from a
-built-in metrics table, so nothing is measured in the browser. `src/geometry/curve.ts` gives every
-line style arc-length lookup along straight and curved paths.
-
-### 4. Tools: `src/tools/`
-
-`check`, `describe` and `toTikz` read the parsed diagram (`prepare.ts`); `measure` lays the diagram
-out and scores the result. None of them draws anything.
-
-### The cache
-
-`render` in `src/index.ts` keeps the last 256 results, keyed by the registry version, the options
-and the source.
+The build validates the embedded resources before bundling. External libraries,
+themes and jobs use the schema readers at runtime. The picture cache retains a
+bounded set of frozen scenes and snapshots. Registering a particle or line style
+changes the key. Imported resources and explicit solver options bypass that cache.
 
 ## Extending feynjs
 
@@ -125,33 +60,18 @@ One line in `src/particles/registry.ts`, using the helpers there:
 Then add it to the [Particles](https://hepjs.github.io/feynjs/authoring/particles/) page, which is kept by hand. A particle needed by one page only can be added
 at run time with [`registerParticle`](https://hepjs.github.io/feynjs/get-started/api/#registerparticle) instead.
 
-### Add a line style
+### Change appearance or layout
 
-1. Add the kind to `LineKind` in `src/model.ts`.
-2. Draw it in `src/render/lines.ts` (`drawLine`), and give it a clearance in `halfWidth`.
-3. Put its sizes in `LineLook` in `src/theme.ts`, each with a comment.
-4. Name it in `STYLES` in `src/particles/registry.ts`.
-5. Add it to `examples/lines.feyn` and to [Lines and particles](https://hepjs.github.io/feynjs/authoring/lines/).
+Define geometry with RIDs in `contracts/render/packs/`. Bind selections to
+UIDs, model scope or properties. Set ink and lengths in the theme. Layout cards
+live in `contracts/layout/packs/`. Pair each rule with a selector and an
+acceptance test. A new operator needs a closed schema, a protocol signature,
+a runtime implementation and tests for acceptance and rejection.
 
-### Add a vertex shape
-
-1. Add it to `VertexShape` in `src/model.ts`.
-2. Add its keyword to `SHAPES` in `src/parse/parse.ts`.
-3. Draw it in `src/render/vertices.ts`, with its size in `VertexLook`.
-4. Add it to [Vertices and blobs](https://hepjs.github.io/feynjs/authoring/vertices/).
-
-### Add a switch
-
-A `name: value` line is stored in `diagram.directives` by the parser. Read it where it matters
-(drawing switches in `src/render/edge-styles.ts`, layout switches in `src/render/render.ts`), and
-add it to [Panels and switches](https://hepjs.github.io/feynjs/authoring/syntax/#panels-and-switches) and [Syntax at a glance](https://hepjs.github.io/feynjs/authoring/syntax-at-a-glance/).
-
-### Change the layout
-
-Add a force in `src/engines/forces/forces.ts` and a weight in `ForceRules`. Prefer a few
-general forces to many special cases.
-
-Add a diagram that shows the change to `examples/` and a test to `test/`.
+Regenerate schemas with `node scripts/layout-contracts/generate.ts` and
+`node scripts/render-contracts/generate.ts`. The frozen pre-switch fixtures
+are independent references for replay. Review changes to the current coordinate
+snapshots before using `npm run approve-layouts`.
 
 ### Extend the process syntax
 

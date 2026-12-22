@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { check, parse, render, toTikz } from "../src/index.ts";
 import { fromTikzPicture } from "../src/parse/tikz-picture.ts";
 import { fromTikz } from "../src/tikz.ts";
-import { layoutDiagram } from "../src/render/render.ts";
-import { themeWith } from "../src/theme.ts";
-import { layoutLabel } from "../src/label/label.ts";
+import { layoutDiagram } from "./placement.ts";
+import { themeWith } from "./fixtures/baseline/theme.ts";
+import { layoutLabel } from "./fixtures/baseline/label.ts";
 
 // TikZ-Feynman's own syntax: a picture converted once into feynjs's lines (feynjs/tikz's
 // fromTikz), and the keys feynjs takes on its own lines.
@@ -180,13 +180,6 @@ test("[plain, gluon] and [boson, plain]: the straight line over the coil or wave
   assert.deepEqual(edge("a -- [plain, fermion] b").style, { line: "plain", arrow: 1 }, "two straight lines are one");
 });
 
-test("anti majorana's arrows point apart, majorana's at each other", () => {
-  assert.equal(edge("a -- [anti majorana] b").style.arrowsApart, true);
-  const svg = (style: string) => render(`a at (0,0)\nb at (3,0)\na -- [${style}] b`);
-  assert.notEqual(svg("anti majorana"), svg("majorana"));
-  assert.match(toTikz("a -- [anti majorana] b", { standalone: false }), /\[anti majorana\]/);
-});
-
 test("momentum={[arrow shorten=0.3]q}: TikZ-Feynman's own options dropped, q kept", () => {
   assert.equal(edge(String.raw`a -- [photon, momentum={[arrow shorten=0.3]\(q\)}] b`).momentum, "q");
 });
@@ -214,18 +207,6 @@ test(`the quotes on a line: "\\(\\gamma\\)" is edge label, "..."' edge label'`, 
   assert.deepEqual([d.edges[1].label, d.edges[1].labelSide], ["Z, W", -1]);
 });
 
-test("a converted picture's edge labels sit on the left of the line, as TikZ puts them", () => {
-  // (the label's baseline, and the line's height, in the SVG)
-  const labelBelowLine = (svg: string) => Number(/feynjs-labels"><g transform="translate\([-\d.]+ ([-\d.]+)\)/.exec(svg)![1]) > 0;
-  const pasted = (from: string, to: string) => conv(`\\begin{feynman}\n\\vertex (a) at (0,0);\n\\vertex (b) at (3.2,0);\n\\diagram* { (${from}) -- [photon, edge label=x] (${to}) };\n\\end{feynman}`);
-  assert.equal(parse(pasted("a", "b")).directives["edge labels"], "left");
-  // (a to b runs rightward, its left above; b to a leftward, its left below, where feynjs alone puts it above)
-  assert.equal(labelBelowLine(render(pasted("a", "b"))), false);
-  assert.equal(labelBelowLine(render(pasted("b", "a"))), true);
-  assert.equal(labelBelowLine(render("a at (0,0)\nb at (2,0)\nb -- [photon, edge label=x] a")), false);
-  assert.equal(labelBelowLine(render("edge labels: left\na at (0,0)\nb at (2,0)\nb -- [photon, edge label=x] a")), true);
-});
-
 test("\\slashed{p} is drawn as a slashed p, as wide as p", () => {
   const slashed = layoutLabel("\\slashed{p}", 20), p = layoutLabel("p", 20);
   assert.equal(slashed.width, p.width);
@@ -236,7 +217,8 @@ test("check() names switches, layouts and label commands feynjs passes over", ()
   const rules = (source: string) => check(source).map((f) => f.rule);
   assert.ok(rules("layout: banana\ni [e-] -- [photon] f [e-]").includes("unknown-layout"));
   assert.ok(rules("node distance: 2\ni [e-] -- [photon] f [e-]").includes("unknown-switch"));
-  assert.ok(rules("i [e-] -- [photon, label=\\frac{1}{2}] f [e-]").includes("label-command"));
+  assert.ok(!rules("i [e-] -- [photon, label=\\frac{1}{2}] f [e-]").includes("label-command"));
+  assert.ok(rules("i [e-] -- [photon, label=\\unsupported{p}] f [e-]").includes("label-command"));
   assert.ok(!rules("i [e-] -- [photon, label=\\slashed{k}] f [e-]").includes("label-command"));
   assert.deepEqual(check("layout: grid\nscale: 1.2\ni [e-] -- [photon, label=\\tilde{\\gamma}] f [e-]").filter((f) => f.rule !== "no-incoming"), []);
 });

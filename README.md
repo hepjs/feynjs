@@ -27,7 +27,7 @@ pasted into web pages and notes as images that no longer match their source. fey
 vertex itself, following the conventions of published diagrams (time left to right; s- and
 t-channels, cascades, loops and hadrons as papers draw them), and each particle sets its own line,
 arrow and label. Because it is JavaScript, the browser draws the diagram as SVG in the page, in the
-page's colours; the same source gives TikZ-Feynman code for a paper.
+page's colours; the same source gives TikZ code for a paper.
 
 Write every line, as in TikZ-Feynman:
 
@@ -61,13 +61,34 @@ t~ > b~ W-(> d u~)
 
 **Documentation, examples and a live playground: <https://hepjs.github.io/feynjs/>**
 
+## Build the contract release candidate
+
+This branch targets **1.0.0-rc.0**. Run `pixi run build` and load
+`dist/feynjs.min.js`, or run `npm pack` and install the resulting archive
+in your application. The published packages listed below remain on their
+own release schedules.
+
+```js
+import { render, documentView, writePDF } from "feynjs";
+const source = "e- e+ > Z > mu- mu+";
+const svg = render(source);
+const page = await documentView(source);
+const pdf = writePDF(page.scene);
+```
+
+The browser, npm, CLI and Studio share one layout solver and Scene compiler.
+Existing manuscripts remain editable. Port custom style overrides to theme
+cards and use `data-panel`, `data-owner` and `data-part` for SVG selection.
+For a rollback restore the previous package and rebuild the site from the original sources.
+See the [migration guide](https://hepjs.github.io/feynjs/authoring/engines/#contract-studio).
+
 ## Get it
 
 | | |
 |---|---|
 | **npm** | `npm install feynjs` ([npmjs.com/package/feynjs](https://www.npmjs.com/package/feynjs)) |
 | **PyPI** | `pip install feynjs`: the script, a Sphinx extension (`extensions = ["feynjs.sphinx"]`) and a Jupyter display (`feynjs.Diagram`) |
-| **CDN** | `<script src="https://cdn.jsdelivr.net/npm/feynjs@0.10/dist/feynjs.min.js"></script>` |
+| **Self-hosted script** | `<script src="/assets/feynjs.min.js"></script>` |
 | **Release files** | `feynjs.min.js`, `feynjs.mjs`, the Obsidian plugin and the MadGraph plugin, from the [latest release](https://github.com/hepjs/feynjs/releases/latest) |
 | **Archive** | every release on Zenodo, [10.5281/zenodo.24497761](https://doi.org/10.5281/zenodo.24497761) |
 | **LaTeX package** | [`integrations/latex/feynjs.sty`](integrations/latex/) |
@@ -78,14 +99,14 @@ t~ > b~ W-(> d u~)
 is drawn once the page has loaded:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/feynjs@0.10/dist/feynjs.min.js"></script>
+<script src="/assets/feynjs.min.js"></script>
 ```
 
 **A Markdown site** (Zensical, MkDocs): the script, and `feynman` blocks passed through as they are:
 
 ```toml
 [project]
-extra_javascript = ["https://cdn.jsdelivr.net/npm/feynjs@0.10/dist/feynjs.min.js"]
+extra_javascript = ["/assets/feynjs.min.js"]
 
 [project.markdown_extensions]
 pymdownx.superfences.custom_fences = [
@@ -98,7 +119,7 @@ pymdownx.superfences.custom_fences = [
 `.obsidian/plugins/`; `feynman` blocks draw in your notes.
 
 **LaTeX.** Write diagrams in a document with the [`feynjs` package](integrations/latex/);
-`feynjs cache` writes each as TikZ-Feynman code with every vertex placed, so the document compiles
+`feynjs cache` writes each as TikZ code with every vertex placed, so the document compiles
 anywhere TikZ-Feynman does, Overleaf and arXiv included.
 
 ```latex
@@ -118,6 +139,19 @@ const svg = render("g g > {t} > H");
 ```sh
 npx feynjs render diagram.feyn > diagram.svg     # also: tikz, check, describe, explain, measure
 ```
+
+**Physics model cards.** The CLI ships SM, MSSM-SLHA2, NMSSM-P1, dark-sector models and
+SMEFTsim flavor/input variants. Each model references the shared
+[particle registry](contracts/particles.json) by short stable UID. List the available models or draw the registered
+SM neutral-current vertex with the Z on the incoming leg.
+
+```sh
+feynjs contract models
+feynjs contract render-vertex sm V_108 2 > z-to-muons.svg
+```
+
+The [model card guide](docs/authoring/contracts.md) covers vertex lookup,
+field crossing and the JavaScript API.
 
 **MadGraph.** Drop `feynjs-madgraph.zip` from the
 [latest release](https://github.com/hepjs/feynjs/releases/latest) into MadGraph's `PLUGIN`
@@ -143,7 +177,7 @@ directory; `mg5_aMC --mode=feynjs`, then `feynjs DIR`, draws every diagram of a 
 - **Layouts:** a force layout by default, a grid, and points placed by hand as in TikZ;
   `debug: on` shows which rules place each line.
 - **Views:** the event in the detector (transverse or longitudinal), and the lattice.
-- **Output:** SVG, PNG, and TikZ-Feynman code; every part of the SVG named, and the diagram
+- **Output:** SVG, PNG, and TikZ code; every part of the SVG named, and the diagram
   embedded as data.
 
 ## The same diagram everywhere

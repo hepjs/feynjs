@@ -1,0 +1,2459 @@
+{
+  "schemaVersion": 1,
+  "kind": "library",
+  "id": "scientific",
+  "cards": [
+    {
+      "rid": "r000007",
+      "name": "Caption",
+      "input": "point",
+      "parts": [
+        {
+          "key": "caption",
+          "op": "text",
+          "content": {
+            "slot": "label"
+          },
+          "align": "center",
+          "color": {
+            "color": "ink"
+          },
+          "size": {
+            "length": "type"
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000013",
+      "name": "Double",
+      "input": "path",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": -1.4,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 1
+          }
+        },
+        {
+          "key": "s2",
+          "op": "stroke",
+          "offset": 1.4,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 1
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000014",
+      "name": "Triple",
+      "input": "path",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": -2,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 1
+          }
+        },
+        {
+          "key": "s2",
+          "op": "stroke",
+          "offset": 0,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 1
+          }
+        },
+        {
+          "key": "s3",
+          "op": "stroke",
+          "offset": 2,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 1
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000015",
+      "name": "Heavy",
+      "input": "path",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": 0,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 2.2
+          }
+        },
+        {
+          "key": "at50",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.5,
+          "orient": "directed"
+        }
+      ]
+    },
+    {
+      "rid": "r000016",
+      "name": "Directed scalar",
+      "input": "path",
+      "parts": [
+        {
+          "key": "base",
+          "op": "use",
+          "rid": "r000009"
+        },
+        {
+          "key": "at50",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.5,
+          "orient": "directed"
+        }
+      ]
+    },
+    {
+      "rid": "r000017",
+      "name": "Directed vector",
+      "input": "path",
+      "parts": [
+        {
+          "key": "base",
+          "op": "use",
+          "rid": "r000002"
+        },
+        {
+          "key": "at50",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.5,
+          "orient": "directed"
+        }
+      ]
+    },
+    {
+      "rid": "r000018",
+      "name": "Outward pair",
+      "input": "path",
+      "parts": [
+        {
+          "key": "base",
+          "op": "use",
+          "rid": "r000001"
+        },
+        {
+          "key": "at32",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.32,
+          "orient": "reverse"
+        },
+        {
+          "key": "at68",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.68,
+          "orient": "tangent"
+        }
+      ]
+    },
+    {
+      "rid": "r000019",
+      "name": "Ellipsis",
+      "input": "path",
+      "parts": [
+        {
+          "key": "at30",
+          "op": "place",
+          "rid": "r000011",
+          "at": 0.3,
+          "orient": "fixed"
+        },
+        {
+          "key": "at50",
+          "op": "place",
+          "rid": "r000011",
+          "at": 0.5,
+          "orient": "fixed"
+        },
+        {
+          "key": "at70",
+          "op": "place",
+          "rid": "r000011",
+          "at": 0.7,
+          "orient": "fixed"
+        }
+      ]
+    },
+    {
+      "rid": "r000020",
+      "name": "Open vertex",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 3,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 3,
+                "ry": 3,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -3,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 3,
+                "ry": 3,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 3,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000021",
+      "name": "Contact",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -3,
+              "y": -3
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": -3,
+                  "y": 3
+                }
+              },
+              {
+                "op": "line",
+                "to": {
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              {
+                "op": "line",
+                "to": {
+                  "x": 3,
+                  "y": -3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000022",
+      "name": "Insertion",
+      "input": "point",
+      "parts": [
+        {
+          "key": "line0",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -3,
+              "y": 3
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 3,
+                  "y": -3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "line1",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -3,
+              "y": -3
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 3,
+                  "y": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000023",
+      "name": "Crossed vertex",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 4.3,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 4.3,
+                "ry": 4.3,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -4.3,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 4.3,
+                "ry": 4.3,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 4.3,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "line0",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -3,
+              "y": 3
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 3,
+                  "y": -3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "line1",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -3,
+              "y": -3
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 3,
+                  "y": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000024",
+      "name": "Blob",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000025",
+      "name": "Small blob",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000026",
+      "name": "Hatched 8",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h0",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -20,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": -4,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h1",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -17,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": -1,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h2",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -14,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 2,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h3",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -11,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 5,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h4",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -8,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 8,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h5",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -5,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 11,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h6",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -2,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 14,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h7",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 1,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 17,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h8",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 4,
+              "y": -8
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 20,
+                  "y": 8
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000027",
+      "name": "Hatched 5",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h0",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -17,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": -7,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h1",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -14,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": -4,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h2",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -11,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": -1,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h3",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -8,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 2,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h4",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -5,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 5,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h5",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -2,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 8,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h6",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 1,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 11,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h7",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 4,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 14,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "h8",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 0.55
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 7,
+              "y": -5
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 17,
+                  "y": 5
+                }
+              }
+            ]
+          },
+          "clip": {
+            "start": {
+              "x": 5,
+              "y": 0
+            },
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -5,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 5,
+                "ry": 5,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 5,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000028",
+      "name": "Slashed",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 4,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 4,
+                "ry": 4,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -4,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 4,
+                "ry": 4,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 4,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "line0",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            }
+          },
+          "contour": {
+            "start": {
+              "x": -3,
+              "y": 3
+            },
+            "closed": false,
+            "segments": [
+              {
+                "op": "line",
+                "to": {
+                  "x": 3,
+                  "y": -3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000029",
+      "name": "Nucleus",
+      "input": "point",
+      "parts": [
+        {
+          "key": "rim",
+          "op": "shape",
+          "paint": {
+            "stroke": {
+              "color": {
+                "color": "ink"
+              },
+              "width": 1
+            },
+            "fill": {
+              "color": "wash"
+            }
+          },
+          "contour": {
+            "start": {
+              "x": 8,
+              "y": 0
+            },
+            "closed": true,
+            "segments": [
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": -8,
+                  "y": 0
+                }
+              },
+              {
+                "op": "arc",
+                "rx": 8,
+                "ry": 8,
+                "angle": 0,
+                "large": false,
+                "ccw": true,
+                "to": {
+                  "x": 8,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "n0",
+          "op": "use",
+          "rid": "r000011",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            2.6
+          ]
+        },
+        {
+          "key": "n1",
+          "op": "use",
+          "rid": "r000011",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            -2.6,
+            -1.6
+          ]
+        },
+        {
+          "key": "n2",
+          "op": "use",
+          "rid": "r000011",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            2.6,
+            -1.6
+          ]
+        }
+      ]
+    },
+    {
+      "rid": "r000030",
+      "name": "Momentum",
+      "input": "path",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": 0,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 0.6
+          }
+        },
+        {
+          "key": "at92",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.92,
+          "orient": "directed"
+        }
+      ]
+    },
+    {
+      "rid": "r000031",
+      "name": "Bag",
+      "input": "region",
+      "parts": [
+        {
+          "key": "volume",
+          "op": "fill",
+          "color": {
+            "color": "wash"
+          }
+        },
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": 0,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 1
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000032",
+      "name": "Cone",
+      "input": "region",
+      "parts": [
+        {
+          "key": "volume",
+          "op": "fill",
+          "color": {
+            "color": "wash"
+          },
+          "opacity": 0.75
+        },
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": 0,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 0.6
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000033",
+      "name": "Flow",
+      "input": "path",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": 3,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "flow"
+            },
+            "width": 0.8
+          }
+        },
+        {
+          "key": "at70",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.7,
+          "orient": "directed",
+          "normal": 3
+        }
+      ]
+    },
+    {
+      "rid": "r000034",
+      "name": "Wave with spine",
+      "input": "path",
+      "parts": [
+        {
+          "key": "base",
+          "op": "use",
+          "rid": "r000002"
+        },
+        {
+          "key": "spine",
+          "op": "use",
+          "rid": "r000001"
+        }
+      ]
+    },
+    {
+      "rid": "r000035",
+      "name": "Gluino with flow",
+      "input": "path",
+      "parts": [
+        {
+          "key": "base",
+          "op": "use",
+          "rid": "r000012"
+        },
+        {
+          "key": "at32",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.32,
+          "orient": "tangent"
+        },
+        {
+          "key": "at68",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.68,
+          "orient": "reverse"
+        }
+      ]
+    },
+    {
+      "rid": "r000036",
+      "name": "Arrow only",
+      "input": "path",
+      "parts": [
+        {
+          "key": "head",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.5,
+          "orient": "directed"
+        }
+      ]
+    },
+    {
+      "rid": "r000037",
+      "name": "Lifetime band",
+      "input": "path",
+      "parts": [
+        {
+          "key": "band",
+          "op": "stroke",
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "wash"
+            },
+            "width": 7
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000038",
+      "name": "Small annotation",
+      "input": "point",
+      "parts": [
+        {
+          "key": "small",
+          "op": "text",
+          "content": {
+            "slot": "label"
+          },
+          "size": 5,
+          "color": {
+            "color": "ink"
+          },
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "rid": "r000039",
+      "name": "Guide",
+      "input": "path",
+      "parts": [
+        {
+          "key": "axis",
+          "op": "stroke",
+          "opacity": 0.32,
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 0.65
+          },
+          "profile": {
+            "kind": "solid"
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000040",
+      "name": "Counterflow",
+      "input": "path",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": -3,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "flow"
+            },
+            "width": 0.8
+          }
+        },
+        {
+          "key": "at70",
+          "op": "place",
+          "rid": "r000004",
+          "at": 0.7,
+          "orient": "directed",
+          "normal": -3
+        }
+      ]
+    },
+    {
+      "rid": "r000041",
+      "name": "Double wave",
+      "input": "path",
+      "parts": [
+        {
+          "key": "upper",
+          "op": "stroke",
+          "profile": {
+            "kind": "wave",
+            "amplitude": 2,
+            "wavelength": {
+              "length": "period"
+            }
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": {
+              "length": "pen"
+            }
+          },
+          "offset": 1.7
+        },
+        {
+          "key": "lower",
+          "op": "stroke",
+          "profile": {
+            "kind": "wave",
+            "amplitude": 2,
+            "wavelength": {
+              "length": "period"
+            }
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": {
+              "length": "pen"
+            }
+          },
+          "offset": -1.7
+        }
+      ]
+    },
+    {
+      "rid": "r000042",
+      "name": "Double dashed",
+      "input": "path",
+      "parts": [
+        {
+          "op": "stroke",
+          "key": "upper",
+          "profile": {
+            "kind": "dash",
+            "on": 4,
+            "off": 2.5
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": {
+              "length": "pen"
+            }
+          },
+          "offset": 1.7
+        },
+        {
+          "op": "stroke",
+          "key": "lower",
+          "profile": {
+            "kind": "dash",
+            "on": 4,
+            "off": 2.5
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": {
+              "length": "pen"
+            }
+          },
+          "offset": -1.7
+        }
+      ]
+    },
+    {
+      "rid": "r000043",
+      "name": "Double coil",
+      "input": "path",
+      "parts": [
+        {
+          "key": "upper",
+          "op": "stroke",
+          "profile": {
+            "kind": "coil",
+            "radius": 2.5,
+            "pitch": 5,
+            "aspect": 0.7
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": {
+              "length": "pen"
+            }
+          },
+          "offset": 1.7
+        },
+        {
+          "key": "lower",
+          "op": "stroke",
+          "profile": {
+            "kind": "coil",
+            "radius": 2.5,
+            "pitch": 5,
+            "aspect": 0.7
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": {
+              "length": "pen"
+            }
+          },
+          "offset": -1.7
+        }
+      ]
+    },
+    {
+      "rid": "r000044",
+      "name": "Brace",
+      "input": "region",
+      "parts": [
+        {
+          "key": "fill",
+          "op": "fill",
+          "color": {
+            "color": "ink"
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000045",
+      "name": "Outline",
+      "input": "region",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": 0,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 0.85
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000046",
+      "name": "Hatching",
+      "input": "path",
+      "parts": [
+        {
+          "key": "axis",
+          "op": "stroke",
+          "opacity": 0.78,
+          "ink": {
+            "color": {
+              "color": "ink"
+            },
+            "width": 0.65
+          },
+          "profile": {
+            "kind": "solid"
+          }
+        }
+      ]
+    },
+    {
+      "rid": "r000047",
+      "name": "Flow junction",
+      "input": "path",
+      "parts": [
+        {
+          "key": "s1",
+          "op": "stroke",
+          "offset": 0,
+          "profile": {
+            "kind": "solid"
+          },
+          "ink": {
+            "color": {
+              "color": "flow"
+            },
+            "width": 0.8
+          }
+        }
+      ]
+    }
+  ]
+}

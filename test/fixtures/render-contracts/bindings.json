@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1, "kind": "bindings", "id": "physics", "library": "reference",
+  "rules": [
+    { "id": "photon", "input": "path", "match": { "by": "uid", "uid": "u000001" }, "priority": 0, "rid": "r000002" },
+    { "id": "electron", "input": "path", "match": { "by": "uid", "uid": "u000038" }, "priority": 0, "rid": "r000005" },
+    { "id": "gluino", "input": "path", "match": { "by": "uid", "uid": "u000052" }, "priority": 0, "rid": "r000012" },
+    { "id": "gluinoFlow", "input": "path", "view": "flow", "match": { "by": "model", "model": "mssm-slha2", "uid": "u000052" }, "priority": 0, "rid": "r000008" },
+    { "id": "effective", "input": "path", "match": { "by": "model", "model": "nucleon-eft", "uid": "proton-effective" }, "priority": 0, "rid": "r000005" },
+    { "id": "composite", "input": "region", "match": { "by": "model", "model": "valence-quarks", "uid": "proton-valence" }, "priority": 0, "rid": "r000006" },
+    { "id": "triplet", "input": "path", "match": { "by": "properties", "all": [
+      { "pid": "p002", "equals": "1/2" }, { "pid": "p003", "equals": "triplet" }
+    ] }, "priority": 0, "rid": "r000001" },
+    { "id": "fallback", "input": "path", "match": { "by": "default" }, "priority": 0, "rid": "r000001" }
+  ]
+}

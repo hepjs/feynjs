@@ -1,0 +1,15 @@
+{
+  "node": "v24.22.3",
+  "esbuild": "0.25.12",
+  "playwright": "1.66.1",
+  "bundle": "feynjs.min.js",
+  "target": "es2020",
+  "raw": 479402,
+  "gzip6": 189225,
+  "samples": 20,
+  "warmup": 4,
+  "profiles": [
+    {"width": 1350, "height": 880, "touch": false},
+    {"width": 390, "height": 844, "touch": true}
+  ]
+}
